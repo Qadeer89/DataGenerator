@@ -1,14 +1,27 @@
 {
   "maxRows": 1000000,
+  "maxTotalRows": 3000000,
+  "maxTables": 10,
   "maxFields": 50,
   "maxNameLength": 63,
   "maxEnumValues": 200,
   "maxEnumValueLength": 100,
+  "maxRulesPerField": 5,
+  "maxRuleListValues": 50,
+  "maxPatternTokens": 30,
+  "maxPatternLiteralChars": 100,
+  "maxPatternOutputLength": 200,
+  "maxPatternRandomChars": 64,
+  "maxSentenceWords": 30,
+  "maxPerParent": 1000,
+  "maxPairSpace": 1099511627776,
   "maxPreviewRows": 100,
   "maxEstimatedOutputBytes": 1073741824,
   "blobCapBytes": 268435456,
   "maxUniqueIntegerSpan": 4294967296,
   "maxAbsInteger": 1000000000000,
   "maxFieldId": 100000,
-  "maxSeed": 4294967295
+  "maxTableId": 1000,
+  "maxSeed": 4294967295,
+  "maxSchemaFileBytes": 1048576
 }
