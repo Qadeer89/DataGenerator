@@ -1,0 +1,305 @@
+{
+  "machine": {
+    "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "logicalCores": 8,
+    "ramGB": 31.7,
+    "freeRamGBAtStart": 5.2,
+    "os": "Windows_NT 10.0.26300",
+    "node": "v24.17.0"
+  },
+  "manifestTotals": {
+    "bytes": 36320556,
+    "gzip9": 28656432,
+    "brotli11": 27434929
+  },
+  "browsers": {
+    "chrome": {
+      "browserVersion": "158.0.8127.109",
+      "cold": {
+        "label": "cold",
+        "timings": {
+          "import_pyodide_mjs_ms": 7.2,
+          "loadPyodide_core_ms": 2751.4,
+          "pkg_numpy_ms": 735.1,
+          "pkg_pandas_ms": 1237.1,
+          "pkg_pyarrow_ms": 1982,
+          "pkg_tzdata_ms": 118.9,
+          "pkg_micropip_ms": 16.6,
+          "micropip_install_ms": 805.2,
+          "pyfiles_ms": 0,
+          "total_ms": 7653.5,
+          "wasm_heap_bytes": 108068864,
+          "js_heap_used": null,
+          "wall_ms_from_boot_call": 7668
+        },
+        "requests": 19,
+        "transferredBytes": 25822316,
+        "versions": [
+          "40.69.0",
+          "3.3.6",
+          "2.4.6",
+          "3.0.2",
+          "22.0.0"
+        ],
+        "memory": {
+          "wasm_heap_bytes": 155648000,
+          "js_heap_used": null
+        }
+      },
+      "warm": {
+        "label": "warm (HTTP cache)",
+        "timings": {
+          "import_pyodide_mjs_ms": 12.1,
+          "loadPyodide_core_ms": 5275.6,
+          "pkg_numpy_ms": 592.4,
+          "pkg_pandas_ms": 486.9,
+          "pkg_pyarrow_ms": 2154.5,
+          "pkg_tzdata_ms": 217.4,
+          "pkg_micropip_ms": 33.4,
+          "micropip_install_ms": 1022.7,
+          "pyfiles_ms": 0,
+          "total_ms": 9795,
+          "wasm_heap_bytes": 107872256,
+          "js_heap_used": null,
+          "wall_ms_from_boot_call": 9868
+        },
+        "requests": 1,
+        "transferredBytes": 9895202,
+        "versions": [
+          "40.69.0",
+          "3.3.6",
+          "2.4.6",
+          "3.0.2",
+          "22.0.0"
+        ],
+        "memory": {
+          "wasm_heap_bytes": 155451392,
+          "js_heap_used": null
+        }
+      },
+      "cpu4x_noNetThrottle": {
+        "label": "cpu4x_noNetThrottle",
+        "timings": {
+          "import_pyodide_mjs_ms": 8.2,
+          "loadPyodide_core_ms": 3775.9,
+          "pkg_numpy_ms": 697.5,
+          "pkg_pandas_ms": 1179.7,
+          "pkg_pyarrow_ms": 2477.1,
+          "pkg_tzdata_ms": 141.6,
+          "pkg_micropip_ms": 18.5,
+          "micropip_install_ms": 1023.2,
+          "pyfiles_ms": 0.1,
+          "total_ms": 9321.8,
+          "wasm_heap_bytes": 107741184,
+          "js_heap_used": null,
+          "wall_ms_from_boot_call": 9340
+        },
+        "requests": 19,
+        "transferredBytes": 25822316,
+        "versions": [
+          "40.69.0",
+          "3.3.6",
+          "2.4.6",
+          "3.0.2",
+          "22.0.0"
+        ],
+        "memory": {
+          "wasm_heap_bytes": 155189248,
+          "js_heap_used": null
+        }
+      },
+      "cpu6x_noNetThrottle": {
+        "label": "cpu6x_noNetThrottle",
+        "timings": {
+          "import_pyodide_mjs_ms": 7.8,
+          "loadPyodide_core_ms": 3230.5,
+          "pkg_numpy_ms": 621.4,
+          "pkg_pandas_ms": 693.7,
+          "pkg_pyarrow_ms": 2644.9,
+          "pkg_tzdata_ms": 144.1,
+          "pkg_micropip_ms": 24.7,
+          "micropip_install_ms": 933,
+          "pyfiles_ms": 0,
+          "total_ms": 8300.1,
+          "wasm_heap_bytes": 108003328,
+          "js_heap_used": null,
+          "wall_ms_from_boot_call": 8325
+        },
+        "requests": 19,
+        "transferredBytes": 25822316,
+        "versions": [
+          "40.69.0",
+          "3.3.6",
+          "2.4.6",
+          "3.0.2",
+          "22.0.0"
+        ],
+        "memory": {
+          "wasm_heap_bytes": 155582464,
+          "js_heap_used": null
+        }
+      },
+      "cpu4x_fast4g": {
+        "label": "cpu4x_fast4g",
+        "timings": {
+          "import_pyodide_mjs_ms": 209.5,
+          "loadPyodide_core_ms": 11007.3,
+          "pkg_numpy_ms": 3441.9,
+          "pkg_pandas_ms": 5028.2,
+          "pkg_pyarrow_ms": 12320.5,
+          "pkg_tzdata_ms": 508.8,
+          "pkg_micropip_ms": 298.5,
+          "micropip_install_ms": 3243.4,
+          "pyfiles_ms": 0,
+          "total_ms": 36058.1,
+          "wasm_heap_bytes": 108068864,
+          "js_heap_used": null,
+          "wall_ms_from_boot_call": 36262
+        },
+        "requests": 19,
+        "transferredBytes": 25822316,
+        "versions": [
+          "40.69.0",
+          "3.3.6",
+          "2.4.6",
+          "3.0.2",
+          "22.0.0"
+        ],
+        "memory": {
+          "wasm_heap_bytes": 155648000,
+          "js_heap_used": null
+        }
+      }
+    },
+    "firefox": {
+      "browserVersion": "162.0",
+      "cold": {
+        "label": "cold",
+        "timings": {
+          "import_pyodide_mjs_ms": 14,
+          "loadPyodide_core_ms": 5363,
+          "pkg_numpy_ms": 1257,
+          "pkg_pandas_ms": 1848,
+          "pkg_pyarrow_ms": 2963,
+          "pkg_tzdata_ms": 241,
+          "pkg_micropip_ms": 32,
+          "micropip_install_ms": 1047,
+          "pyfiles_ms": 0,
+          "total_ms": 12765,
+          "wasm_heap_bytes": 107872256,
+          "js_heap_used": null,
+          "wall_ms_from_boot_call": 12890
+        },
+        "requests": 19,
+        "transferredBytes": 25822316,
+        "versions": [
+          "40.69.0",
+          "3.3.6",
+          "2.4.6",
+          "3.0.2",
+          "22.0.0"
+        ],
+        "memory": {
+          "wasm_heap_bytes": 155451392,
+          "js_heap_used": null
+        }
+      },
+      "warm": {
+        "label": "warm (HTTP cache)",
+        "timings": {
+          "import_pyodide_mjs_ms": 7,
+          "loadPyodide_core_ms": 2568,
+          "pkg_numpy_ms": 395,
+          "pkg_pandas_ms": 528,
+          "pkg_pyarrow_ms": 3661,
+          "pkg_tzdata_ms": 381,
+          "pkg_micropip_ms": 37,
+          "micropip_install_ms": 1370,
+          "pyfiles_ms": 0,
+          "total_ms": 8947,
+          "wasm_heap_bytes": 108134400,
+          "js_heap_used": null,
+          "wall_ms_from_boot_call": 8967
+        },
+        "requests": 0,
+        "transferredBytes": 0,
+        "versions": [
+          "40.69.0",
+          "3.3.6",
+          "2.4.6",
+          "3.0.2",
+          "22.0.0"
+        ],
+        "memory": {
+          "wasm_heap_bytes": 155713536,
+          "js_heap_used": null
+        }
+      }
+    },
+    "webkit": {
+      "browserVersion": "27.2",
+      "cold": {
+        "label": "cold",
+        "timings": {
+          "import_pyodide_mjs_ms": 10,
+          "loadPyodide_core_ms": 5451,
+          "pkg_numpy_ms": 1094,
+          "pkg_pandas_ms": 958,
+          "pkg_pyarrow_ms": 4392,
+          "pkg_tzdata_ms": 173,
+          "pkg_micropip_ms": 57,
+          "micropip_install_ms": 980,
+          "pyfiles_ms": 0,
+          "total_ms": 13115,
+          "wasm_heap_bytes": 108003328,
+          "js_heap_used": null,
+          "wall_ms_from_boot_call": 13137
+        },
+        "requests": 19,
+        "transferredBytes": 25822316,
+        "versions": [
+          "40.69.0",
+          "3.3.6",
+          "2.4.6",
+          "3.0.2",
+          "22.0.0"
+        ],
+        "memory": {
+          "wasm_heap_bytes": 155582464,
+          "js_heap_used": null
+        }
+      },
+      "warm": {
+        "label": "warm (HTTP cache)",
+        "timings": {
+          "import_pyodide_mjs_ms": 5,
+          "loadPyodide_core_ms": 4171,
+          "pkg_numpy_ms": 481,
+          "pkg_pandas_ms": 537,
+          "pkg_pyarrow_ms": 2631,
+          "pkg_tzdata_ms": 100,
+          "pkg_micropip_ms": 19,
+          "micropip_install_ms": 882,
+          "pyfiles_ms": 0,
+          "total_ms": 8826,
+          "wasm_heap_bytes": 107937792,
+          "js_heap_used": null,
+          "wall_ms_from_boot_call": 8846
+        },
+        "requests": 6,
+        "transferredBytes": 7773654,
+        "versions": [
+          "40.69.0",
+          "3.3.6",
+          "2.4.6",
+          "3.0.2",
+          "22.0.0"
+        ],
+        "memory": {
+          "wasm_heap_bytes": 155516928,
+          "js_heap_used": null
+        }
+      }
+    }
+  }
+}

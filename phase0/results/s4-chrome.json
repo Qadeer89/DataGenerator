@@ -1,0 +1,71 @@
+{
+  "browser": "chrome",
+  "tests": {
+    "orphan_recovery": {
+      "stagingSeenByOtherTabWhileActive": [
+        {
+          "name": "orphanA.part",
+          "size": 25368514
+        }
+      ],
+      "secondWriterOpenResult": {
+        "opened": false,
+        "error": "NoModificationAllowedError"
+      },
+      "cleanupByOtherTabWhileActive": {
+        "removed": [],
+        "kept": [
+          "orphanA.part"
+        ]
+      },
+      "stagingAfterTabClosedMidWrite": [
+        {
+          "name": "orphanA.part",
+          "size": 25368514
+        }
+      ],
+      "cleanupAfterTabClosed": {
+        "removed": [
+          "orphanA.part"
+        ],
+        "kept": []
+      },
+      "stagingAfterCleanup": [],
+      "pass": true
+    },
+    "quota_exceeded": {
+      "quotaSeenByPage": {
+        "quotaMB": 10240,
+        "usageMB": 0
+      },
+      "run": {
+        "ok": false,
+        "error": "QuotaExceededError: Failed to execute 'write' on 'FileSystemSyncAccessHandle': No space available for this operation",
+        "bytesWrittenBeforeError": 25368514,
+        "chunks": 3,
+        "partialRemoved": true
+      },
+      "stagingAfterFailure": [],
+      "pass": true
+    },
+    "download_then_delete": {
+      "expected": {
+        "bytes": 170384779,
+        "crc32": 233715901
+      },
+      "cleanup": {
+        "removed": [
+          "race1.part"
+        ],
+        "kept": []
+      },
+      "downloadFailure": null,
+      "saved": {
+        "size": 170384779,
+        "crcOk": true,
+        "sizeOk": true
+      },
+      "stagingAfter": []
+    }
+  }
+}

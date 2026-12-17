@@ -1,0 +1,56 @@
+{
+  "persistentProfileHttpCache": [
+    {
+      "label": "cold",
+      "totalMs": 3847.5,
+      "requests": 16,
+      "MB": 23.57,
+      "refetched": [
+        "index.html",
+        "harness.js",
+        "worker.js",
+        "pyodide.mjs",
+        "pyodide-lock.json",
+        "python_stdlib.zip",
+        "pyodide.asm.wasm",
+        "pyodide.asm.mjs",
+        "numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+        "pandas-3.0.2-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+        "python_dateutil-2.9.0.post0-py2.py3-none-any.whl",
+        "six-1.17.0-py2.py3-none-any.whl",
+        "pytz-2026.1.post1-py2.py3-none-any.whl",
+        "pyarrow-22.0.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+        "pyodide_unix_timezones-1.0.0-py3-none-any.whl",
+        "tzdata-2025.3-py2.py3-none-any.whl"
+      ]
+    },
+    {
+      "label": "warm1",
+      "totalMs": 3927.6,
+      "requests": 0,
+      "MB": 0,
+      "refetched": []
+    },
+    {
+      "label": "warm2",
+      "totalMs": 3553,
+      "requests": 0,
+      "MB": 0,
+      "refetched": []
+    }
+  ],
+  "wasm32AndCsp": {
+    "np.array([1]).dtype": "int32",
+    "np.arange(3).dtype": "int32",
+    "intp_bytes": 4,
+    "np.array([2**31-1]) dtype": "int32",
+    "2**31-1 + 1 (default dtype)": -2147483648,
+    "sum of 100000 x 30000 (default int array)": -1294967296,
+    "same with int64": 3000000000,
+    "pandas Index default dtype": "int64",
+    "np.arange(2**31+5, 2**31+8).dtype": "int64",
+    "python pyfetch external": "BLOCKED AbortError",
+    "python js.fetch external": "BLOCKED JsException",
+    "python can reach JS globals (js module)": true
+  }
+}

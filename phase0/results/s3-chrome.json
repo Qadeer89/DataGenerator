@@ -1,0 +1,166 @@
+{
+  "machine": {
+    "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "logicalCores": 8,
+    "ramGB": 31.7,
+    "freeRamGBAtStart": 7.4,
+    "os": "Windows_NT 10.0.26300",
+    "node": "v24.17.0"
+  },
+  "browser": "chrome",
+  "version": "158.0.8127.109",
+  "plan": {
+    "opfsRows": 6000000,
+    "blobRows": [
+      1500000,
+      6000000
+    ]
+  },
+  "mainFeatures": {
+    "showSaveFilePicker": true,
+    "showDirectoryPicker": true,
+    "opfs": true,
+    "compressionStream": true,
+    "webLocks": true,
+    "performanceMemory": true,
+    "measureUAMemory": false,
+    "deviceMemory": 32,
+    "crossOriginIsolated": false,
+    "storageEstimate": true,
+    "opfsCreateWritableMainThread": true
+  },
+  "workerFeatures": {
+    "worker": true,
+    "opfsGetDirectory": true,
+    "compressionStream": true,
+    "webLocks": true,
+    "deviceMemory": 32,
+    "hardwareConcurrency": 8,
+    "performanceMemoryInWorker": false,
+    "syncAccessHandle": true,
+    "quotaMB": 10240,
+    "usageMB": 0
+  },
+  "baselineMem": {
+    "workingSetMB": 924,
+    "privateMB": 695
+  },
+  "opfs": {
+    "run": {
+      "ok": true,
+      "rows": 6000000,
+      "bytes": 1033391929,
+      "bytesWritten": 1033391929,
+      "crc32": 454820678,
+      "chunks": 120,
+      "totalMs": 41840,
+      "rowsPerSec": 143403,
+      "genSerializeMs": 36928,
+      "sinkWriteMs": 4878,
+      "wasmHeapMB": 178
+    },
+    "wallSeconds": 48.284,
+    "memory": {
+      "peakWorkingSetMB": 1970,
+      "peakPrivateMB": 1819,
+      "samplesMB": [
+        934,
+        976,
+        996,
+        1084,
+        1140,
+        1215,
+        1266,
+        1360,
+        1403,
+        1455,
+        1510,
+        1554,
+        1620,
+        1695,
+        1780,
+        1828,
+        1896,
+        1970
+      ]
+    },
+    "downloadSeconds": 33.962,
+    "verify": {
+      "size": 1033391929,
+      "sizeOk": true,
+      "crc32": 454820678,
+      "crcOk": true,
+      "newlines": 6000001,
+      "rowsOk": true
+    },
+    "downloadedFile": "D:\\test-data-generator\\phase0\\.cache\\dl\\opfs-chrome.csv"
+  },
+  "blob": [
+    {
+      "rows": 1500000,
+      "run": {
+        "ok": true,
+        "rows": 1500000,
+        "bytes": 256684244,
+        "bytesWritten": 0,
+        "crc32": 4154019177,
+        "chunks": 30,
+        "totalMs": 7442,
+        "rowsPerSec": 201559,
+        "genSerializeMs": 7338,
+        "sinkWriteMs": 104,
+        "wasmHeapMB": 178
+      },
+      "partsHeldInMainThread": 30,
+      "wallSeconds": 21.871,
+      "peakWorkingSetMB": 2462,
+      "peakPrivateMB": 2256,
+      "verify": {
+        "size": 256684244,
+        "sizeOk": true,
+        "crc32": 4154019177,
+        "crcOk": true,
+        "newlines": 1500001,
+        "rowsOk": true
+      }
+    },
+    {
+      "rows": 6000000,
+      "run": {
+        "ok": true,
+        "rows": 6000000,
+        "bytes": 1033391929,
+        "bytesWritten": 0,
+        "crc32": 454820678,
+        "chunks": 120,
+        "totalMs": 33248,
+        "rowsPerSec": 180463,
+        "genSerializeMs": 32839,
+        "sinkWriteMs": 408,
+        "wasmHeapMB": 178
+      },
+      "partsHeldInMainThread": 120,
+      "wallSeconds": 44.286,
+      "peakWorkingSetMB": 4183,
+      "peakPrivateMB": 3976,
+      "verify": {
+        "size": 1033391929,
+        "sizeOk": true,
+        "crc32": 454820678,
+        "crcOk": true,
+        "newlines": 6000001,
+        "rowsOk": true
+      }
+    }
+  ],
+  "endMem": {
+    "workingSetMB": 3191,
+    "privateMB": 2986
+  },
+  "cleanupAfter": {
+    "removed": [
+      "opfs-main.part"
+    ],
+    "kept": []
+  }
+}

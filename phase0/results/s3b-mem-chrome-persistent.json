@@ -1,0 +1,136 @@
+{
+  "browser": "chrome",
+  "persistentProfile": true,
+  "runs": [
+    {
+      "label": "null sink",
+      "before": {
+        "workingSetMB": 977,
+        "privateMB": 714
+      },
+      "idleAfter6s": {
+        "workingSetMB": 1023,
+        "privateMB": 753
+      },
+      "run": {
+        "ok": true,
+        "bytes": 515593287,
+        "totalMs": 13826,
+        "wasmHeapMB": 178
+      },
+      "wsSeries": [
+        986,
+        1221,
+        1029,
+        1042,
+        1073,
+        1074,
+        1072,
+        1074,
+        1078,
+        1077,
+        1066
+      ],
+      "privSeries": [
+        722,
+        1003,
+        770,
+        776,
+        812,
+        812,
+        811,
+        812,
+        814,
+        809,
+        798
+      ]
+    },
+    {
+      "label": "opfs sink",
+      "before": {
+        "workingSetMB": 1023,
+        "privateMB": 753
+      },
+      "idleAfter6s": {
+        "workingSetMB": 1025,
+        "privateMB": 751
+      },
+      "run": {
+        "ok": true,
+        "bytes": 515593287,
+        "totalMs": 13961,
+        "wasmHeapMB": 178
+      },
+      "wsSeries": [
+        1025,
+        1027,
+        1027,
+        1028,
+        1030,
+        1030,
+        1030
+      ],
+      "privSeries": [
+        753,
+        756,
+        756,
+        756,
+        756,
+        756,
+        757
+      ]
+    },
+    {
+      "label": "opfs sink again",
+      "before": {
+        "workingSetMB": 1025,
+        "privateMB": 751
+      },
+      "idleAfter6s": {
+        "workingSetMB": 1024,
+        "privateMB": 750
+      },
+      "run": {
+        "ok": true,
+        "bytes": 515593287,
+        "totalMs": 11445,
+        "wasmHeapMB": 178
+      },
+      "wsSeries": [
+        1025,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024
+      ],
+      "privSeries": [
+        751,
+        751,
+        750,
+        750,
+        750,
+        750,
+        750
+      ]
+    }
+  ],
+  "afterCleanup": {
+    "del": {
+      "removed": [
+        "mem-opfs-sink.part",
+        "mem-opfs-sink-again.part"
+      ],
+      "kept": []
+    },
+    "mem": {
+      "workingSetMB": 1025,
+      "privateMB": 750
+    }
+  },
+  "afterBrowserClose": {
+    "workingSetMB": 0,
+    "privateMB": 0
+  }
+}

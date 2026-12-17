@@ -1,0 +1,320 @@
+{
+  "chrome": {
+    "W0 worker has NO csp header (page strict)": {
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "boot": "OK 27622.9ms",
+      "pipelineOk": true,
+      "probe": {
+        "eval": "2",
+        "newFunction": "2",
+        "fetchExternal": "BLOCKED TypeError",
+        "fetchSelf": "ALLOWED",
+        "websocket": "BLOCKED/failed ws error",
+        "blobWorker": "ALLOWED"
+      },
+      "workerViolations": [],
+      "pageViolations": []
+    },
+    "W1 worker strict: wasm-unsafe-eval only": {
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "boot": "OK 16444.8ms",
+      "pipelineOk": true,
+      "probe": {
+        "eval": "BLOCKED EvalError",
+        "newFunction": "BLOCKED EvalError",
+        "fetchExternal": "BLOCKED TypeError",
+        "fetchSelf": "ALLOWED",
+        "websocket": "BLOCKED/failed ws error",
+        "blobWorker": "ALLOWED"
+      },
+      "workerViolations": [
+        {
+          "directive": "script-src",
+          "blocked": "eval",
+          "sample": ""
+        },
+        {
+          "directive": "script-src",
+          "blocked": "eval",
+          "sample": ""
+        },
+        {
+          "directive": "connect-src",
+          "blocked": "https://example.com/exfil",
+          "sample": ""
+        },
+        {
+          "directive": "connect-src",
+          "blocked": "wss://example.com/x",
+          "sample": ""
+        },
+        {
+          "directive": "worker-src",
+          "blocked": "blob",
+          "sample": ""
+        }
+      ],
+      "pageViolations": []
+    },
+    "W2 worker strict + unsafe-eval": {
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "boot": "OK 16165.1ms",
+      "pipelineOk": true,
+      "probe": {
+        "eval": "2",
+        "newFunction": "2",
+        "fetchExternal": "BLOCKED TypeError",
+        "fetchSelf": "ALLOWED",
+        "websocket": "BLOCKED/failed ws error",
+        "blobWorker": "ALLOWED"
+      },
+      "workerViolations": [
+        {
+          "directive": "connect-src",
+          "blocked": "https://example.com/exfil",
+          "sample": ""
+        },
+        {
+          "directive": "connect-src",
+          "blocked": "wss://example.com/x",
+          "sample": ""
+        },
+        {
+          "directive": "worker-src",
+          "blocked": "blob",
+          "sample": ""
+        }
+      ],
+      "pageViolations": []
+    },
+    "W3 worker strict WITHOUT wasm-unsafe-eval": {
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "boot": "FAILED: Error: boot timeout 60s",
+      "workerViolations": [
+        {
+          "directive": "script-src",
+          "blocked": "wasm-eval",
+          "sample": ""
+        },
+        {
+          "directive": "script-src",
+          "blocked": "wasm-eval",
+          "sample": ""
+        },
+        {
+          "directive": "script-src",
+          "blocked": "wasm-eval",
+          "sample": ""
+        }
+      ],
+      "pageViolations": []
+    }
+  },
+  "firefox": {
+    "W0 worker has NO csp header (page strict)": {
+      "consoleErrors": [
+        "[JavaScript Error: \"Firefox can’t establish a connection to the server at wss://example.com/x.\" {file: \"http://127.0.0.1:55548/worker.js\" line: 119}]"
+      ],
+      "boot": "OK 22617ms",
+      "pipelineOk": true,
+      "probe": {
+        "eval": "2",
+        "newFunction": "2",
+        "fetchExternal": "BLOCKED TypeError",
+        "fetchSelf": "ALLOWED",
+        "websocket": "BLOCKED/failed ws error",
+        "blobWorker": "ALLOWED"
+      },
+      "workerViolations": [],
+      "pageViolations": []
+    },
+    "W1 worker strict: wasm-unsafe-eval only": {
+      "consoleErrors": [],
+      "boot": "OK 21743ms",
+      "pipelineOk": true,
+      "probe": {
+        "eval": "BLOCKED EvalError",
+        "newFunction": "BLOCKED EvalError",
+        "fetchExternal": "BLOCKED TypeError",
+        "fetchSelf": "ALLOWED",
+        "websocket": "BLOCKED/failed ",
+        "blobWorker": "ALLOWED"
+      },
+      "workerViolations": [
+        {
+          "directive": "script-src",
+          "blocked": "eval",
+          "sample": ""
+        },
+        {
+          "directive": "script-src",
+          "blocked": "eval",
+          "sample": ""
+        },
+        {
+          "directive": "connect-src",
+          "blocked": "https://example.com/exfil",
+          "sample": ""
+        },
+        {
+          "directive": "connect-src",
+          "blocked": "wss://example.com/x",
+          "sample": ""
+        }
+      ],
+      "pageViolations": []
+    },
+    "W2 worker strict + unsafe-eval": {
+      "consoleErrors": [],
+      "boot": "OK 23496ms",
+      "pipelineOk": true,
+      "probe": {
+        "eval": "2",
+        "newFunction": "2",
+        "fetchExternal": "BLOCKED TypeError",
+        "fetchSelf": "ALLOWED",
+        "websocket": "BLOCKED/failed ",
+        "blobWorker": "ALLOWED"
+      },
+      "workerViolations": [
+        {
+          "directive": "connect-src",
+          "blocked": "https://example.com/exfil",
+          "sample": ""
+        },
+        {
+          "directive": "connect-src",
+          "blocked": "wss://example.com/x",
+          "sample": ""
+        }
+      ],
+      "pageViolations": []
+    },
+    "W3 worker strict WITHOUT wasm-unsafe-eval": {
+      "consoleErrors": [],
+      "boot": "FAILED: Error: boot timeout 60s",
+      "workerViolations": [
+        {
+          "directive": "script-src",
+          "blocked": "wasm-eval",
+          "sample": ""
+        },
+        {
+          "directive": "script-src",
+          "blocked": "wasm-eval",
+          "sample": ""
+        },
+        {
+          "directive": "script-src",
+          "blocked": "wasm-eval",
+          "sample": ""
+        }
+      ],
+      "pageViolations": []
+    }
+  },
+  "webkit": {
+    "W0 worker has NO csp header (page strict)": {
+      "consoleErrors": [
+        "Failed to load resource: SSL peer certificate or SSH remote key was not OK",
+        "WebSocket connection to 'wss://example.com/x' failed: WebSocket network error: error code 60"
+      ],
+      "boot": "OK 19384ms",
+      "pipelineOk": true,
+      "probe": {
+        "eval": "2",
+        "newFunction": "2",
+        "fetchExternal": "BLOCKED TypeError",
+        "fetchSelf": "ALLOWED",
+        "websocket": "BLOCKED/failed ws error",
+        "blobWorker": "ALLOWED"
+      },
+      "workerViolations": [],
+      "pageViolations": []
+    },
+    "W1 worker strict: wasm-unsafe-eval only": {
+      "consoleErrors": [
+        "Refused to connect to https://example.com/exfil because it does not appear in the connect-src directive of the Content Security Policy.",
+        "Refused to connect to wss://example.com/x because it does not appear in the connect-src directive of the Content Security Policy.",
+        "Refused to load blob:http://127.0.0.1:60658/4193c56d-599f-437b-9bcc-1c9fb1d0a8ad because it does not appear in the worker-src directive of the Content Security "
+      ],
+      "boot": "OK 20856ms",
+      "pipelineOk": true,
+      "probe": {
+        "eval": "BLOCKED EvalError",
+        "newFunction": "BLOCKED EvalError",
+        "fetchExternal": "BLOCKED TypeError",
+        "fetchSelf": "ALLOWED",
+        "websocket": "BLOCKED/failed The operation is insecure.",
+        "blobWorker": "ALLOWED"
+      },
+      "workerViolations": [
+        {
+          "directive": "connect-src",
+          "blocked": "https://example.com/exfil",
+          "sample": ""
+        },
+        {
+          "directive": "connect-src",
+          "blocked": "wss://example.com/x",
+          "sample": ""
+        },
+        {
+          "directive": "worker-src",
+          "blocked": "blob",
+          "sample": ""
+        }
+      ],
+      "pageViolations": []
+    },
+    "W2 worker strict + unsafe-eval": {
+      "consoleErrors": [
+        "Refused to connect to https://example.com/exfil because it does not appear in the connect-src directive of the Content Security Policy.",
+        "Refused to connect to wss://example.com/x because it does not appear in the connect-src directive of the Content Security Policy.",
+        "Refused to load blob:http://127.0.0.1:60678/edd074d3-0dd3-47cc-bc5a-e87708826219 because it does not appear in the worker-src directive of the Content Security "
+      ],
+      "boot": "OK 18172ms",
+      "pipelineOk": true,
+      "probe": {
+        "eval": "2",
+        "newFunction": "2",
+        "fetchExternal": "BLOCKED TypeError",
+        "fetchSelf": "ALLOWED",
+        "websocket": "BLOCKED/failed The operation is insecure.",
+        "blobWorker": "ALLOWED"
+      },
+      "workerViolations": [
+        {
+          "directive": "connect-src",
+          "blocked": "https://example.com/exfil",
+          "sample": ""
+        },
+        {
+          "directive": "connect-src",
+          "blocked": "wss://example.com/x",
+          "sample": ""
+        },
+        {
+          "directive": "worker-src",
+          "blocked": "blob",
+          "sample": ""
+        }
+      ],
+      "pageViolations": []
+    },
+    "W3 worker strict WITHOUT wasm-unsafe-eval": {
+      "consoleErrors": [],
+      "boot": "FAILED: Error: boot timeout 60s",
+      "workerViolations": [],
+      "pageViolations": []
+    }
+  }
+}

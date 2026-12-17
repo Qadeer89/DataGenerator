@@ -1,0 +1,224 @@
+{
+  "machine": {
+    "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "logicalCores": 8,
+    "ramGB": 31.7,
+    "freeRamGBAtStart": 6.3,
+    "os": "Windows_NT 10.0.26300",
+    "node": "v24.17.0"
+  },
+  "engines": {
+    "firefox_pyodide": {
+      "browserVersion": "162.0",
+      "boot": {
+        "import_pyodide_mjs_ms": 14,
+        "loadPyodide_core_ms": 5559,
+        "pkg_numpy_ms": 1139,
+        "pkg_pandas_ms": 1498,
+        "pkg_pyarrow_ms": 4141,
+        "pkg_tzdata_ms": 443,
+        "pkg_micropip_ms": 56,
+        "micropip_install_ms": 2143,
+        "pyfiles_ms": 36,
+        "total_ms": 15029,
+        "wasm_heap_bytes": 108134400,
+        "js_heap_used": null
+      },
+      "wallSeconds": 80.586,
+      "results": {
+        "python": "3.14.2",
+        "numpy": {
+          "seq_int": 1500000000,
+          "uniform_int(Generator.integers)": 51724138,
+          "normal_float(Generator.normal)": 22058824,
+          "date(random days)": 47619048,
+          "weighted_choice(Generator.choice)": 18867925,
+          "weighted_choice(searchsorted)": 21276596,
+          "null_mask": 31250000,
+          "philox_random_raw": 32967033,
+          "own_transform_rint(raw)": 28571429
+        },
+        "pyarrow": "22.0.0",
+        "numpy__group_seconds": 0.9,
+        "strings": {
+          "email_unique(python f-string loop)": 1718494,
+          "email_unique(pyarrow compute)": 2750000,
+          "uuid(python f-string loop)": 250313,
+          "uuid(numpy hex table + arrow)": 2000000,
+          "phone_format(pyarrow compute)": 3459638
+        },
+        "strings__group_seconds": 3.5,
+        "faker": {
+          "import_faker_seconds": 0.444,
+          "Faker_en_US_construct_seconds": 0.117,
+          "faker.name": 5253,
+          "faker.address": 3730,
+          "faker.email": 5639,
+          "faker.company": 2024,
+          "faker.phone_number": 11952,
+          "faker.date_of_birth": 13953,
+          "faker.city": 3970,
+          "faker_pool_build_5000_seconds": 3.63
+        },
+        "faker__group_seconds": 8.2,
+        "serialize": {
+          "make_chunk_10cols(generation only)": 312500,
+          "csv(pyarrow write_csv, formula guard ON)": 208044,
+          "csv(pyarrow write_csv, guard OFF)": 443787,
+          "csv(pandas to_csv)": 45914,
+          "ndjson(pandas to_json lines)": 98039,
+          "sql_insert(pyarrow compute, batch 1000)": 278552,
+          "sql_insert(python loop, 5k rows)": 16911,
+          "e2e generate+csv(guard ON)": 136488,
+          "e2e generate+sql": 133156,
+          "e2e generate+ndjson(pandas)": 50352
+        },
+        "serialize__group_seconds": 14.4,
+        "formats": {
+          "parquet_none(200k rows)": {
+            "rows_per_s": 423729,
+            "bytes": 23596714
+          },
+          "parquet_snappy(200k rows)": {
+            "rows_per_s": 600000,
+            "bytes": 16109736
+          },
+          "parquet_zstd(200k rows)": {
+            "rows_per_s": 361011,
+            "bytes": 11306334
+          },
+          "xlsx_constant_memory=True(20k rows)": {
+            "rows_per_s": 3333,
+            "bytes": 2042030
+          },
+          "xlsx_constant_memory=False(20k rows)": {
+            "rows_per_s": 2250,
+            "bytes": 2042031
+          }
+        },
+        "formats__group_seconds": 49.3
+      }
+    },
+    "firefox_js": {
+      "browserVersion": "162.0",
+      "results": {
+        "seq_int": 1000000000,
+        "uniform_int": 51724138,
+        "normal_float(Box-Muller)": 12711864,
+        "weighted_choice": 40000000,
+        "uuid(hex table string)": 6122449,
+        "email_unique(string concat)": 21582734,
+        "phone_format(padStart)": 25641026,
+        "e2e generate+csv(guard ON)": 307692,
+        "e2e generate+sql": 136799,
+        "e2e generate+ndjson(JSON.stringify)": 89686
+      }
+    },
+    "webkit_pyodide": {
+      "browserVersion": "27.2",
+      "boot": {
+        "import_pyodide_mjs_ms": 14,
+        "loadPyodide_core_ms": 4634,
+        "pkg_numpy_ms": 726,
+        "pkg_pandas_ms": 670,
+        "pkg_pyarrow_ms": 3500,
+        "pkg_tzdata_ms": 105,
+        "pkg_micropip_ms": 37,
+        "micropip_install_ms": 1056,
+        "pyfiles_ms": 12,
+        "total_ms": 10754,
+        "wasm_heap_bytes": 108068864,
+        "js_heap_used": null
+      },
+      "wallSeconds": 63.939,
+      "results": {
+        "python": "3.14.2",
+        "numpy": {
+          "seq_int": 1000000000,
+          "uniform_int(Generator.integers)": 38461538,
+          "normal_float(Generator.normal)": 13761468,
+          "date(random days)": 18072289,
+          "weighted_choice(Generator.choice)": 11494253,
+          "weighted_choice(searchsorted)": 13513514,
+          "null_mask": 19736842,
+          "philox_random_raw": 11583012,
+          "own_transform_rint(raw)": 9771987
+        },
+        "pyarrow": "22.0.0",
+        "numpy__group_seconds": 1.7,
+        "strings": {
+          "email_unique(python f-string loop)": 937500,
+          "email_unique(pyarrow compute)": 2231405,
+          "uuid(python f-string loop)": 304414,
+          "uuid(numpy hex table + arrow)": 1626016,
+          "phone_format(pyarrow compute)": 4552980
+        },
+        "strings__group_seconds": 3.6,
+        "faker": {
+          "import_faker_seconds": 0.542,
+          "Faker_en_US_construct_seconds": 0.095,
+          "faker.name": 4436,
+          "faker.address": 4134,
+          "faker.email": 6298,
+          "faker.company": 2400,
+          "faker.phone_number": 22901,
+          "faker.date_of_birth": 27027,
+          "faker.city": 3882,
+          "faker_pool_build_5000_seconds": 2.307
+        },
+        "faker__group_seconds": 6.4,
+        "serialize": {
+          "make_chunk_10cols(generation only)": 139860,
+          "csv(pyarrow write_csv, formula guard ON)": 201613,
+          "csv(pyarrow write_csv, guard OFF)": 407166,
+          "csv(pandas to_csv)": 86356,
+          "ndjson(pandas to_json lines)": 123916,
+          "sql_insert(pyarrow compute, batch 1000)": 307220,
+          "sql_insert(python loop, 5k rows)": 16741,
+          "e2e generate+csv(guard ON)": 149031,
+          "e2e generate+sql": 95877,
+          "e2e generate+ndjson(pandas)": 58377
+        },
+        "serialize__group_seconds": 13.6,
+        "formats": {
+          "parquet_none(200k rows)": {
+            "rows_per_s": 650054,
+            "bytes": 23596714
+          },
+          "parquet_snappy(200k rows)": {
+            "rows_per_s": 540054,
+            "bytes": 16109736
+          },
+          "parquet_zstd(200k rows)": {
+            "rows_per_s": 415800,
+            "bytes": 11306334
+          },
+          "xlsx_constant_memory=True(20k rows)": {
+            "rows_per_s": 5765,
+            "bytes": 2042030
+          },
+          "xlsx_constant_memory=False(20k rows)": {
+            "rows_per_s": 5410,
+            "bytes": 2042029
+          }
+        },
+        "formats__group_seconds": 34.8
+      }
+    },
+    "webkit_js": {
+      "browserVersion": "27.2",
+      "results": {
+        "seq_int": 1000000000,
+        "uniform_int": 166666667,
+        "normal_float(Box-Muller)": 21276596,
+        "weighted_choice": 54545455,
+        "uuid(hex table string)": 6000000,
+        "email_unique(string concat)": 5067568,
+        "phone_format(padStart)": 4326123,
+        "e2e generate+csv(guard ON)": 81500,
+        "e2e generate+sql": 60976,
+        "e2e generate+ndjson(JSON.stringify)": 59809
+      }
+    }
+  }
+}

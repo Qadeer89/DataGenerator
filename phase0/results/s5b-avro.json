@@ -1,0 +1,62 @@
+{
+  "chrome": {
+    "rows": 200000,
+    "build": {
+      "ms": 397,
+      "bytes": 17430845
+    },
+    "sizeOk": true,
+    "rowsPerSec": 503778,
+    "validation": {
+      "fastavro": "1.14.0",
+      "codec": "null",
+      "rows": 200000,
+      "ids_sequential": true,
+      "first": {
+        "id": 1,
+        "uuid": "u-0",
+        "name": "Name 0",
+        "email": "n0@example.com",
+        "phone": "+92 300 0000000",
+        "dob_days": 0,
+        "city": "Lahore",
+        "amount": 0,
+        "status": "active",
+        "created_ms": 1577836800000
+      },
+      "last_id": 200000,
+      "sum_amount": 99999000
+    },
+    "pageErrors": []
+  },
+  "firefox": {
+    "rows": 200000,
+    "build": {
+      "ms": 814,
+      "bytes": 17430845
+    },
+    "sizeOk": true,
+    "rowsPerSec": 245700,
+    "validation": {
+      "fastavro": "1.14.0",
+      "codec": "null",
+      "rows": 200000,
+      "ids_sequential": true,
+      "first": {
+        "id": 1,
+        "uuid": "u-0",
+        "name": "Name 0",
+        "email": "n0@example.com",
+        "phone": "+92 300 0000000",
+        "dob_days": 0,
+        "city": "Lahore",
+        "amount": 0,
+        "status": "active",
+        "created_ms": 1577836800000
+      },
+      "last_id": 200000,
+      "sum_amount": 99999000
+    },
+    "pageErrors": []
+  }
+}

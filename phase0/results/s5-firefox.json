@@ -1,0 +1,89 @@
+{
+  "browser": "firefox",
+  "codecsInWasmPyarrow": {
+    "snappy": true,
+    "gzip": true,
+    "brotli": true,
+    "zstd": true,
+    "lz4": true,
+    "lz4_raw": true,
+    "bz2": false
+  },
+  "parquet": [
+    {
+      "comp": "snappy",
+      "run": {
+        "ok": true,
+        "rows": 300000,
+        "compression": "snappy",
+        "bytes": 24167143,
+        "crc32": 103670674,
+        "rowGroups": 6,
+        "totalMs": 899,
+        "rowsPerSec": 333704,
+        "wasmHeapMB": 148
+      },
+      "sizeOk": true,
+      "crcOk": true,
+      "validation": {
+        "pyarrow": "26.0.1",
+        "num_rows": 300000,
+        "row_groups": 6,
+        "columns": 10,
+        "codec": "SNAPPY",
+        "schema": {
+          "id": "int64",
+          "uuid": "string",
+          "name": "string",
+          "email": "string",
+          "phone": "string",
+          "dob": "date32[day]",
+          "city": "string",
+          "amount": "double",
+          "status": "string",
+          "created": "timestamp[ms]"
+        },
+        "created_by": "parquet-cpp-arrow version 22.0.0",
+        "duckdb_independent_reader": {
+          "count": 300000,
+          "distinct_uuid": 300000,
+          "min_id": 1,
+          "max_id": 300000,
+          "sum_amount": 14984352001.69,
+          "null_city": 6083,
+          "min_created": "2020-01-01 00:18:20",
+          "max_created": "2024-12-29 23:56:36"
+        },
+        "matches_native_regen": {
+          "sum_amount": true,
+          "null_city": true,
+          "count": true,
+          "distinct_uuid": true
+        },
+        "first_row_group_equals_native": false,
+        "last_row_group_equals_native": false
+      }
+    }
+  ],
+  "xlsx": [
+    {
+      "rows": 20000,
+      "seconds": 3.6,
+      "bytes": 2004845,
+      "wasmHeapMBBefore": 148,
+      "wasmHeapMBAfter": 178,
+      "validation": {
+        "openpyxl": "3.1.5",
+        "header": true,
+        "rows": 20000,
+        "rows_ok": true,
+        "first_id": 1,
+        "last_id": 20000,
+        "first_uuid_ok": true,
+        "last_amount_ok": true,
+        "excel_row_limit": 1048576,
+        "sheet_max_row": 20001
+      }
+    }
+  ]
+}

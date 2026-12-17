@@ -1,0 +1,18 @@
+{
+  "name": "tdg-phase0-spikes",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Throwaway Phase 0 spikes. Not production code.",
+  "type": "module",
+  "dependencies": {
+    "avsc": "5.7.9",
+    "buffer": "6.0.3",
+    "esbuild": "0.28.2",
+    "events": "3.3.0",
+    "playwright": "1.66.0",
+    "process": "0.11.10",
+    "pyodide": "314.0.8",
+    "stream-browserify": "3.0.0",
+    "util": "0.12.5"
+  }
+}

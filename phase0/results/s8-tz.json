@@ -1,0 +1,20 @@
+{
+  "UTC": {
+    "dob_rel": "24f1c67eafc7a7cb",
+    "date_between": "fed26febf72839eb",
+    "tzname": "('UTC-0000', 'UTC-0000')",
+    "offset": 0
+  },
+  "Asia/Karachi": {
+    "dob_rel": "24f1c67eafc7a7cb",
+    "date_between": "c60b57a0cf8617dd",
+    "tzname": "('UTC+0500', 'UTC+0500')",
+    "offset": 18000
+  },
+  "America/Los_Angeles": {
+    "dob_rel": "24f1c67eafc7a7cb",
+    "date_between": "d2bd5d26eb19d2b6",
+    "tzname": "('UTC-0800', 'UTC-0700')",
+    "offset": -28800
+  }
+}

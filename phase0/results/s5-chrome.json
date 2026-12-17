@@ -1,0 +1,270 @@
+{
+  "browser": "chrome",
+  "codecsInWasmPyarrow": {
+    "snappy": true,
+    "gzip": true,
+    "brotli": true,
+    "zstd": true,
+    "lz4": true,
+    "lz4_raw": true,
+    "bz2": false
+  },
+  "parquet": [
+    {
+      "comp": "none",
+      "run": {
+        "ok": true,
+        "rows": 1000000,
+        "compression": "none",
+        "bytes": 118407499,
+        "crc32": 2501583211,
+        "rowGroups": 20,
+        "totalMs": 3103,
+        "rowsPerSec": 322227,
+        "wasmHeapMB": 178
+      },
+      "sizeOk": true,
+      "crcOk": true,
+      "validation": {
+        "pyarrow": "26.0.1",
+        "num_rows": 1000000,
+        "row_groups": 20,
+        "columns": 10,
+        "codec": "UNCOMPRESSED",
+        "schema": {
+          "id": "int64",
+          "uuid": "string",
+          "name": "string",
+          "email": "string",
+          "phone": "string",
+          "dob": "date32[day]",
+          "city": "string",
+          "amount": "double",
+          "status": "string",
+          "created": "timestamp[ms]"
+        },
+        "created_by": "parquet-cpp-arrow version 22.0.0",
+        "duckdb_independent_reader": {
+          "count": 1000000,
+          "distinct_uuid": 1000000,
+          "min_id": 1,
+          "max_id": 1000000,
+          "sum_amount": 49927241941.4,
+          "null_city": 19849,
+          "min_created": "2020-01-01 00:10:34",
+          "max_created": "2024-12-29 23:57:23"
+        },
+        "matches_native_regen": {
+          "sum_amount": true,
+          "null_city": true,
+          "count": true,
+          "distinct_uuid": true
+        },
+        "first_row_group_equals_native": false,
+        "last_row_group_equals_native": false
+      }
+    },
+    {
+      "comp": "snappy",
+      "run": {
+        "ok": true,
+        "rows": 1000000,
+        "compression": "snappy",
+        "bytes": 80554645,
+        "crc32": 519928496,
+        "rowGroups": 20,
+        "totalMs": 2649,
+        "rowsPerSec": 377458,
+        "wasmHeapMB": 178
+      },
+      "sizeOk": true,
+      "crcOk": true,
+      "validation": {
+        "pyarrow": "26.0.1",
+        "num_rows": 1000000,
+        "row_groups": 20,
+        "columns": 10,
+        "codec": "SNAPPY",
+        "schema": {
+          "id": "int64",
+          "uuid": "string",
+          "name": "string",
+          "email": "string",
+          "phone": "string",
+          "dob": "date32[day]",
+          "city": "string",
+          "amount": "double",
+          "status": "string",
+          "created": "timestamp[ms]"
+        },
+        "created_by": "parquet-cpp-arrow version 22.0.0",
+        "duckdb_independent_reader": {
+          "count": 1000000,
+          "distinct_uuid": 1000000,
+          "min_id": 1,
+          "max_id": 1000000,
+          "sum_amount": 49927241941.4,
+          "null_city": 19849,
+          "min_created": "2020-01-01 00:10:34",
+          "max_created": "2024-12-29 23:57:23"
+        },
+        "matches_native_regen": {
+          "sum_amount": true,
+          "null_city": true,
+          "count": true,
+          "distinct_uuid": true
+        },
+        "first_row_group_equals_native": false,
+        "last_row_group_equals_native": false
+      }
+    },
+    {
+      "comp": "zstd",
+      "run": {
+        "ok": true,
+        "rows": 1000000,
+        "compression": "zstd",
+        "bytes": 56498461,
+        "crc32": 2252423599,
+        "rowGroups": 20,
+        "totalMs": 3225,
+        "rowsPerSec": 310116,
+        "wasmHeapMB": 178
+      },
+      "sizeOk": true,
+      "crcOk": true,
+      "validation": {
+        "pyarrow": "26.0.1",
+        "num_rows": 1000000,
+        "row_groups": 20,
+        "columns": 10,
+        "codec": "ZSTD",
+        "schema": {
+          "id": "int64",
+          "uuid": "string",
+          "name": "string",
+          "email": "string",
+          "phone": "string",
+          "dob": "date32[day]",
+          "city": "string",
+          "amount": "double",
+          "status": "string",
+          "created": "timestamp[ms]"
+        },
+        "created_by": "parquet-cpp-arrow version 22.0.0",
+        "duckdb_independent_reader": {
+          "count": 1000000,
+          "distinct_uuid": 1000000,
+          "min_id": 1,
+          "max_id": 1000000,
+          "sum_amount": 49927241941.4,
+          "null_city": 19849,
+          "min_created": "2020-01-01 00:10:34",
+          "max_created": "2024-12-29 23:57:23"
+        },
+        "matches_native_regen": {
+          "sum_amount": true,
+          "null_city": true,
+          "count": true,
+          "distinct_uuid": true
+        },
+        "first_row_group_equals_native": false,
+        "last_row_group_equals_native": false
+      }
+    },
+    {
+      "comp": "gzip",
+      "run": {
+        "ok": true,
+        "rows": 1000000,
+        "compression": "gzip",
+        "bytes": 54543323,
+        "crc32": 2295406732,
+        "rowGroups": 20,
+        "totalMs": 33513,
+        "rowsPerSec": 29839,
+        "wasmHeapMB": 178
+      },
+      "sizeOk": true,
+      "crcOk": true,
+      "validation": {
+        "pyarrow": "26.0.1",
+        "num_rows": 1000000,
+        "row_groups": 20,
+        "columns": 10,
+        "codec": "GZIP",
+        "schema": {
+          "id": "int64",
+          "uuid": "string",
+          "name": "string",
+          "email": "string",
+          "phone": "string",
+          "dob": "date32[day]",
+          "city": "string",
+          "amount": "double",
+          "status": "string",
+          "created": "timestamp[ms]"
+        },
+        "created_by": "parquet-cpp-arrow version 22.0.0",
+        "duckdb_independent_reader": {
+          "count": 1000000,
+          "distinct_uuid": 1000000,
+          "min_id": 1,
+          "max_id": 1000000,
+          "sum_amount": 49927241941.4,
+          "null_city": 19849,
+          "min_created": "2020-01-01 00:10:34",
+          "max_created": "2024-12-29 23:57:23"
+        },
+        "matches_native_regen": {
+          "sum_amount": true,
+          "null_city": true,
+          "count": true,
+          "distinct_uuid": true
+        },
+        "first_row_group_equals_native": false,
+        "last_row_group_equals_native": false
+      }
+    }
+  ],
+  "xlsx": [
+    {
+      "rows": 20000,
+      "seconds": 2.46,
+      "bytes": 2004845,
+      "wasmHeapMBBefore": 178,
+      "wasmHeapMBAfter": 178,
+      "validation": {
+        "openpyxl": "3.1.5",
+        "header": true,
+        "rows": 20000,
+        "rows_ok": true,
+        "first_id": 1,
+        "last_id": 20000,
+        "first_uuid_ok": true,
+        "last_amount_ok": true,
+        "excel_row_limit": 1048576,
+        "sheet_max_row": 20001
+      }
+    },
+    {
+      "rows": 100000,
+      "seconds": 15,
+      "bytes": 9795675,
+      "wasmHeapMBBefore": 178,
+      "wasmHeapMBAfter": 443,
+      "validation": {
+        "openpyxl": "3.1.5",
+        "header": true,
+        "rows": 100000,
+        "rows_ok": true,
+        "first_id": 1,
+        "last_id": 100000,
+        "first_uuid_ok": true,
+        "last_amount_ok": true,
+        "excel_row_limit": 1048576,
+        "sheet_max_row": 100001
+      }
+    }
+  ]
+}

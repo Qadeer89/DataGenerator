@@ -1,0 +1,104 @@
+{
+  "native": {
+    "faker": "40.69.0",
+    "names": "7e33b6e1da928d4a",
+    "address": "4d54ffeb3c667445",
+    "email": "5f045c8c703d30b9",
+    "company": "29c8b1402471b34f",
+    "date_of_birth_relative_to_today": "24b01d227b562e27",
+    "date_between_fixed_range": "b79a6dfd3be19269",
+    "first_names": [
+      "Allison Hill",
+      "Noah Rhodes",
+      "Angie Henderson"
+    ]
+  },
+  "browsers": {
+    "chrome": {
+      "bootMs": 6913.4,
+      "micropipFromOwnOrigin": 629.8,
+      "faker": {
+        "faker": "40.69.0",
+        "names": "7e33b6e1da928d4a",
+        "address": "4d54ffeb3c667445",
+        "email": "5f045c8c703d30b9",
+        "company": "29c8b1402471b34f",
+        "date_of_birth_relative_to_today": "24f1c67eafc7a7cb",
+        "date_between_fixed_range": "c60b57a0cf8617dd",
+        "first_names": [
+          "Allison Hill",
+          "Noah Rhodes",
+          "Angie Henderson"
+        ]
+      },
+      "fakerMatchesNative": {
+        "names": true,
+        "address": true,
+        "email": true,
+        "company": true,
+        "date_of_birth_relative_to_today": false,
+        "date_between_fixed_range": false
+      },
+      "exports": {
+        "csvOk": true,
+        "parquetOk": true,
+        "blobOk": true
+      },
+      "totalRequests": 24,
+      "requestsToOtherOrigins": [],
+      "requestsToPypiOrCdn": [],
+      "canaryHitsInRequests": 0,
+      "detectorNegativeControlCaught": true,
+      "postRequestsSeenByServer": [
+        {
+          "url": "/leak-test",
+          "bytes": 25
+        }
+      ],
+      "workerCspViolations": []
+    },
+    "firefox": {
+      "bootMs": 5797,
+      "micropipFromOwnOrigin": 695,
+      "faker": {
+        "faker": "40.69.0",
+        "names": "7e33b6e1da928d4a",
+        "address": "4d54ffeb3c667445",
+        "email": "5f045c8c703d30b9",
+        "company": "29c8b1402471b34f",
+        "date_of_birth_relative_to_today": "24f1c67eafc7a7cb",
+        "date_between_fixed_range": "c60b57a0cf8617dd",
+        "first_names": [
+          "Allison Hill",
+          "Noah Rhodes",
+          "Angie Henderson"
+        ]
+      },
+      "fakerMatchesNative": {
+        "names": true,
+        "address": true,
+        "email": true,
+        "company": true,
+        "date_of_birth_relative_to_today": false,
+        "date_between_fixed_range": false
+      },
+      "exports": {
+        "csvOk": true,
+        "parquetOk": true,
+        "blobOk": true
+      },
+      "totalRequests": 24,
+      "requestsToOtherOrigins": [],
+      "requestsToPypiOrCdn": [],
+      "canaryHitsInRequests": 0,
+      "detectorNegativeControlCaught": true,
+      "postRequestsSeenByServer": [
+        {
+          "url": "/leak-test",
+          "bytes": 25
+        }
+      ],
+      "workerCspViolations": []
+    }
+  }
+}
