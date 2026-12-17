@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Generator | Test Data Generator" description="Build a table of fake test data and download it as CSV or JSON. Runs entirely in your browser.">
+  <h1 class="mb-6 text-2xl font-bold tracking-tight">Test data generator</h1>
+  <noscript><p class="rounded border border-amber-300 bg-amber-50 p-3 text-sm">This tool needs JavaScript and WebAssembly because the data is created in your browser.</p></noscript>
+  <div id="generator-root"><p class="text-sm text-slate-600">Loading the generator...</p></div>
+  <!-- Mounted by a bundled external module (not Astro's inline island script) so the page works under a strict CSP without 'unsafe-inline'. -->
+  <script>
+    import '../components/mount-generator';
+  </script>
+</Base>

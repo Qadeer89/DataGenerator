@@ -1,0 +1,14 @@
+{
+  "maxRows": 1000000,
+  "maxFields": 50,
+  "maxNameLength": 63,
+  "maxEnumValues": 200,
+  "maxEnumValueLength": 100,
+  "maxPreviewRows": 100,
+  "maxEstimatedOutputBytes": 1073741824,
+  "blobCapBytes": 268435456,
+  "maxUniqueIntegerSpan": 4294967296,
+  "maxAbsInteger": 1000000000000,
+  "maxFieldId": 100000,
+  "maxSeed": 4294967295
+}

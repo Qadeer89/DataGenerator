@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL;
+---
+<Base title="Test Data Generator: realistic fake data in your browser" description="Generate realistic test data as CSV or JSON. Everything is created inside your browser, nothing is uploaded.">
+  <section class="max-w-3xl">
+    <h1 class="text-3xl font-bold tracking-tight">Realistic test data, created inside your browser</h1>
+    <p class="mt-4 text-lg text-slate-700">Describe a table, pick a format, download the file. The data is generated on your device by a Python engine running in a web worker. It is never uploaded to our server or to any third party.</p>
+    <p class="mt-6"><a href={`${base}generator/`} class="inline-block rounded-md bg-indigo-600 px-5 py-2.5 font-semibold text-white no-underline hover:bg-indigo-700 hover:text-white">Open the generator</a></p>
+  </section>
+  <section class="mt-12 grid gap-6 md:grid-cols-3" aria-label="What you get">
+    <div><h2 class="font-semibold">Private by design</h2><p class="mt-1 text-sm text-slate-700">The page loads its tools from this site only and a strict content security policy blocks requests to other sites while you generate.</p></div>
+    <div><h2 class="font-semibold">Repeatable</h2><p class="mt-1 text-sm text-slate-700">The same seed and settings give byte-identical files, whatever the browser. Share a seed with your team and everyone gets the same data.</p></div>
+    <div><h2 class="font-semibold">Honest limits</h2><p class="mt-1 text-sm text-slate-700">Up to 1,000,000 rows and about 1 GB per file in this early version. Large files stream to disk or browser storage instead of filling memory.</p></div>
+  </section>
+</Base>
