@@ -10,3 +10,5 @@ playwright-report/
 *.stackdump
 phase0/results/playwright-install.log
 phase0/results/s2-native.err
+__pycache__/
+*.pyc
