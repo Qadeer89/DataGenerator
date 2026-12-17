@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Test Data Generator for QA: CSV, JSON, SQL with Edge Cases</title>
+<meta name="description" content="Generate fake names, emails, phones, dates and edge case values for software testing. Export CSV, JSON or SQL. Runs in your browser.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1b1f27;--muted:#5d6573;--line:#dfe3ea;--brand:#0f766e}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--text:#e8eaf0;--muted:#9aa3b2;--line:#2c3340;--brand:#2dd4bf}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px}
+h1{font-size:1.7rem;line-height:1.3}h2{font-size:1.2rem;margin-top:32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{font-weight:600}
+.fields label{display:inline-block;min-width:130px;margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+select,input[type=number]{display:block;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text)}
+button{padding:9px 16px;border:1px solid var(--brand);border-radius:6px;background:var(--brand);color:var(--card);font-weight:600;cursor:pointer}
+button.alt{background:transparent;color:var(--brand)}
+textarea{width:100%;height:320px;font:13px/1.5 Consolas,monospace;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre}
+#msg{color:var(--muted)}footer{color:var(--muted);margin-top:32px;font-size:.9rem}a{color:var(--brand)}
+</style>
+</head>
+<body>
+<main>
+<h1>Free Test Data Generator</h1>
+<p>Create fake records and tricky edge case values for testing forms, APIs and databases. Everything is generated in your browser. Nothing is uploaded.</p>
+
+<div class="card">
+  <fieldset class="fields"><legend>Fields</legend><div id="fields"></div></fieldset>
+  <div class="row">
+    <label>Rows<input type="number" id="rows" value="10" min="1" max="1000"></label>
+    <label>Data type<select id="mode"><option value="valid">Valid data</option><option value="edge">Edge cases</option></select></label>
+    <label>Format<select id="format"><option value="json">JSON</option><option value="csv">CSV</option><option value="sql">SQL inserts</option></select></label>
+    <button id="go">Generate</button>
+    <button id="copy" class="alt">Copy</button>
+    <button id="download" class="alt">Download</button>
+  </div>
+  <p id="msg" role="status"></p>
+  <textarea id="out" readonly aria-label="Generated test data" spellcheck="false"></textarea>
+</div>
+
+<h2>How to use it</h2>
+<p>Pick the fields your form or table needs, choose how many rows you want, then generate. Use <b>Valid data</b> to fill lists, check pagination and demo a feature. Use <b>Edge cases</b> to try to break validation.</p>
+
+<h2>What the edge cases check</h2>
+<ul>
+<li><b>Empty and spaces only:</b> required field validation should reject both.</li>
+<li><b>Very long text:</b> finds missing length limits, broken layouts and database truncation.</li>
+<li><b>Apostrophes, accents, Urdu and emoji:</b> names like O'Brien or José must save and display correctly.</li>
+<li><b>HTML and SQL like strings:</b> they should be shown as plain text and never executed. Only test systems you own or are allowed to test.</li>
+<li><b>Boundary numbers and dates:</b> zero, negative, huge values, leap day and end of year.</li>
+</ul>
+
+<h2>Is the data safe to use?</h2>
+<p>Emails use the reserved <code>example.com</code> family of domains, so no real inbox receives your test mail. US phone numbers use the reserved 555-01xx range. Pakistan format numbers use a zero filled block, but do not send SMS or call any generated number. Passwords are random samples and should never protect a real account.</p>
+
+<h2>Tips for better test coverage</h2>
+<p>Test one bad value at a time so you know which field caused a failure. Repeat the same checks against the API, because browser validation can be skipped. When you find a bug, record the exact value you used so a developer can reproduce it.</p>
+
+<footer>Need automated exploratory testing? See <a href="https://bugsnap-ai.com">BugSnap AI</a>.</footer>
+</main>
+
+<script>
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[rnd(0, a.length - 1)];
+const pad = (n, w) => String(n).padStart(w, '0');
+const FIRST = ['Ali','Sara','Ahmed','Ayesha','John','Maria','David','Fatima','Omar','Emma','Hassan','Zainab','Liam','Noor','Bilal','Sophia'];
+const LAST = ['Khan','Ahmad','Malik','Smith','Garcia','Brown','Sheikh','Butt','Johnson','Qureshi','Lee','Iqbal'];
+const CITY = ['Lahore','Karachi','Islamabad','Rawalpindi','London','Dubai','Toronto','Austin','Berlin'];
+const COMPANY = ['Acme','Globex','Initech','Umbrella','Northwind','Contoso'];
+const date = () => `${rnd(1970, 2025)}-${pad(rnd(1, 12), 2)}-${pad(rnd(1, 28), 2)}`;
+const uuid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+  const r = rnd(0, 15); return (c === 'x' ? r : (r & 3) | 8).toString(16);
+});
+const password = () => {
+  const sets = ['ABCDEFGHJKLMNPQRSTUVWXYZ','abcdefghijkmnpqrstuvwxyz','23456789','!@#$%&*'];
+  const chars = sets.map(s => pick(s));
+  while (chars.length < 12) chars.push(pick(pick(sets)));
+  return chars.sort(() => Math.random() - 0.5).join('');
+};
+const LONG = 'a'.repeat(256);
+const TEXT_EDGE = ['', '   ', LONG, "O'Brien", 'José Müller', 'محمد علی', '😀🎉', '<b>bold</b>', "' OR '1'='1", '  padded  ', 'null', 'undefined'];
+
+const FIELDS = {
+  id:       { on: true,  make: i => i + 1, edge: [0, -1, 2147483647, 2147483648] },
+  name:     { on: true,  make: () => `${pick(FIRST)} ${pick(LAST)}`, edge: TEXT_EDGE },
+  email:    { on: true,  make: i => `${pick(FIRST)}.${pick(LAST)}${i + 1}@${pick(['example.com','example.org','example.net'])}`.toLowerCase(),
+              edge: ['', 'plainaddress', '@example.com', 'user@', 'user@@example.com', 'user name@example.com', 'user+tag@example.com', 'USER@EXAMPLE.COM', 'a'.repeat(64) + '@example.com'] },
+  username: { on: false, make: i => `${pick(FIRST).toLowerCase()}_${i + 1}`, edge: TEXT_EDGE },
+  phone_us: { on: false, make: () => `+1-${rnd(201, 989)}-555-01${pad(rnd(0, 99), 2)}`, edge: ['', '123', 'abcdefghij', '+1 (555) 010-0100', '0'.repeat(20)] },
+  phone_pk: { on: true,  make: () => `+92 300 000${pad(rnd(0, 9999), 4)}`, edge: ['', '03', '0300-000000', '0300 0000000', '+92300000000000', 'phone'] },
+  city:     { on: false, make: () => pick(CITY), edge: TEXT_EDGE },
+  company:  { on: false, make: () => `${pick(COMPANY)} ${pick(['Ltd','Inc','LLC'])}`, edge: TEXT_EDGE },
+  date:     { on: true,  make: date, edge: ['', '2024-02-29', '2023-02-29', '1900-01-01', '2038-01-19', '9999-12-31', '31/12/2025', '2025-13-01'] },
+  amount:   { on: false, make: () => rnd(100, 1000000) / 100, edge: [0, -0.01, 0.001, 0.1 + 0.2, 999999999.99, 1e21] },
+  active:   { on: false, make: () => Math.random() < 0.5, edge: [true, false, null] },
+  uuid:     { on: false, make: uuid, edge: ['', '00000000-0000-0000-0000-000000000000', 'not-a-uuid'] },
+  password: { on: false, make: password, edge: ['', '1', 'password', '12345678', '        ', 'Aa1!' + 'x'.repeat(200)] },
+};
+
+// Edge mode walks each list in order, so every value appears once enough rows are requested.
+const build = (names, count, mode) => Array.from({ length: count }, (_, i) =>
+  Object.fromEntries(names.map(n => [n, mode === 'edge' ? FIELDS[n].edge[i % FIELDS[n].edge.length] : FIELDS[n].make(i)])));
+
+const csvCell = v => {
+  const s = v === null ? '' : String(v);
+  return /[",\r\n]|^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+const sqlCell = v => v === null ? 'NULL' : typeof v === 'number' ? String(v) : typeof v === 'boolean' ? (v ? 'TRUE' : 'FALSE') : `'${v.replace(/'/g, "''")}'`;
+const serialize = (data, names, format) => {
+  if (format === 'csv') return [names.join(','), ...data.map(r => names.map(n => csvCell(r[n])).join(','))].join('\n');
+  if (format === 'sql') return data.map(r => `INSERT INTO test_data (${names.join(', ')}) VALUES (${names.map(n => sqlCell(r[n])).join(', ')});`).join('\n');
+  return JSON.stringify(data, null, 2);
+};
+
+const $ = id => document.getElementById(id);
+$('fields').innerHTML = Object.entries(FIELDS).map(([n, f]) =>
+  `<label><input type="checkbox" value="${n}"${f.on ? ' checked' : ''}> ${n}</label>`).join('');
+
+let lastFormat = 'json';
+function generate() {
+  const names = [...document.querySelectorAll('#fields input:checked')].map(c => c.value);
+  if (!names.length) { $('out').value = ''; $('msg').textContent = 'Select at least one field.'; return; }
+  const count = Math.min(1000, Math.max(1, parseInt($('rows').value, 10) || 10));
+  $('rows').value = count;
+  lastFormat = $('format').value;
+  $('out').value = serialize(build(names, count, $('mode').value), names, lastFormat);
+  $('msg').textContent = `${count} rows generated.`;
+}
+$('go').onclick = generate;
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('out').value); $('msg').textContent = 'Copied.'; }
+  catch { $('out').select(); $('msg').textContent = 'Press Ctrl+C to copy.'; }
+};
+$('download').onclick = () => {
+  const url = URL.createObjectURL(new Blob([$('out').value], { type: 'text/plain;charset=utf-8' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: `test-data.${lastFormat}` });
+  a.click();
+  URL.revokeObjectURL(url);
+};
+generate();
+</script>
+</body>
+</html>
