@@ -11,7 +11,7 @@ export interface IBootState {
 export class EngineClient {
   private worker: Worker;
   private nextId = 1;
-  private pending = new Map<number, { resolve: (v: TFromWorker) => void; onProgress?: (p: { rows: number; bytes: number; elapsedMs: number }) => void }>();
+  private pending = new Map<number, { resolve: (v: TFromWorker) => void; onProgress?: (p: { rows: number; total: number; bytes: number; elapsedMs: number }) => void }>();
   private bootWaiters: { resolve: (v: { engineVersion: string; streamId: string; bootMs: number }) => void; reject: (e: Error) => void }[] = [];
   private featureWaiters: ((r: IFeatureReport) => void)[] = [];
   onBoot?: (s: IBootState) => void;
@@ -44,7 +44,7 @@ export class EngineClient {
         this.featureWaiters.splice(0).forEach((w) => w(m.report));
         break;
       case 'progress': {
-        this.pending.get(m.id)?.onProgress?.({ rows: m.rows, bytes: m.bytes, elapsedMs: m.elapsedMs });
+        this.pending.get(m.id)?.onProgress?.({ rows: m.rows, total: m.total, bytes: m.bytes, elapsedMs: m.elapsedMs });
         break;
       }
       default: {
@@ -71,18 +71,18 @@ export class EngineClient {
     });
   }
 
-  async preview(spec: TSpec, rows: number): Promise<{ columns: string[]; rows: unknown[][] }> {
+  async preview(spec: TSpec, tableId: number, rows: number): Promise<{ columns: string[]; rows: unknown[][]; totalRows: number }> {
     const id = this.nextId++;
     const r = await new Promise<TFromWorker>((resolve) => {
       this.pending.set(id, { resolve });
-      this.send({ type: 'preview', id, spec, rows });
+      this.send({ type: 'preview', id, spec, tableId, rows });
     });
-    if (r.type === 'preview-result') return { columns: r.columns, rows: r.rows };
+    if (r.type === 'preview-result') return { columns: r.columns, rows: r.rows, totalRows: r.totalRows };
     throw new Error(r.type === 'error' ? r.message : 'Unexpected preview response');
   }
 
   /** Returns the id (for cancel) and a promise for the outcome. */
-  startRun(spec: TSpec, sink: TSinkRequest, onProgress: (p: { rows: number; bytes: number; elapsedMs: number }) => void) {
+  startRun(spec: TSpec, sink: TSinkRequest, onProgress: (p: { rows: number; total: number; bytes: number; elapsedMs: number }) => void) {
     const id = this.nextId++;
     const done = new Promise<{ status: 'done'; result: IRunResult } | { status: 'cancelled' }>((resolve, reject) => {
       this.pending.set(id, {

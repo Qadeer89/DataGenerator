@@ -925,6 +925,9 @@ class Run:
         ext = self.spec["format"]
         return json.dumps([{"index": i, "name": self.ctx.T[tid]["name"], "rows": self.plan.rows[tid], "file": f"{self.ctx.T[tid]['name']}.{ext}"} for i, tid in enumerate(self.order)])
 
+    def stats(self):
+        return json.dumps({"crc": self.crc, "bytes": self.bytes, "rows": self.rows})
+
     def next(self, ti, start, n):
         tid = self.order[ti]
         total = self.plan.rows[tid]

@@ -10,7 +10,7 @@ export type TSinkKind = TSinkRequest['kind'];
 export type TToWorker =
   | { type: 'boot'; baseUrl: string }
   | { type: 'probe' }
-  | { type: 'preview'; id: number; spec: TSpec; rows: number }
+  | { type: 'preview'; id: number; spec: TSpec; tableId: number; rows: number }
   | { type: 'run'; id: number; spec: TSpec; sink: TSinkRequest }
   | { type: 'cancel'; id: number };
 
@@ -21,10 +21,21 @@ export interface IFeatureReport {
   webLocks: boolean;
 }
 
-export interface IRunResult {
+export interface ITableResult {
+  name: string;
   rows: number;
   bytes: number;
   crc32: number;
+}
+
+export interface IRunResult {
+  /** Total rows over all tables. */
+  rows: number;
+  /** Size of the file that was written (the ZIP when there are several tables). */
+  bytes: number;
+  /** CRC32 of the table file for a single table; 0 for a ZIP (see tables for per-file CRCs). */
+  crc32: number;
+  tables: ITableResult[];
   ms: number;
   sink: TSinkKind;
   blob?: Blob;
@@ -35,8 +46,8 @@ export type TFromWorker =
   | { type: 'ready'; engineVersion: string; streamId: string; bootMs: number }
   | { type: 'boot-error'; message: string }
   | { type: 'features'; report: IFeatureReport }
-  | { type: 'preview-result'; id: number; columns: string[]; rows: unknown[][] }
-  | { type: 'progress'; id: number; rows: number; bytes: number; elapsedMs: number }
+  | { type: 'preview-result'; id: number; columns: string[]; rows: unknown[][]; totalRows: number }
+  | { type: 'progress'; id: number; rows: number; total: number; bytes: number; elapsedMs: number }
   | { type: 'done'; id: number; result: IRunResult }
   | { type: 'cancelled'; id: number }
   | { type: 'error'; id: number; message: string };

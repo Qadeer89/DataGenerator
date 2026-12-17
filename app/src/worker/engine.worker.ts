@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import limits from '../lib/limits.json';
 import type { TFromWorker, TToWorker, IFeatureReport } from '../lib/protocol';
+import { ZipWriter } from '../lib/zip';
 import { openSink, type ISink } from './sinks';
 
 interface IPyProxy {
@@ -8,13 +9,15 @@ interface IPyProxy {
   destroy(): void;
 }
 interface IPyRun {
-  next(start: number, n: number): IPyProxy;
+  next(table: number, start: number, n: number): IPyProxy;
+  table_info(): string;
+  stats(): string;
   destroy(): void;
 }
 interface IPyodide {
   loadPackage(name: string): Promise<unknown>;
   runPython(code: string): unknown;
-  pyimport(name: string): { configure(s: string): void; preview(spec: string, n: number): string; Run(spec: string): IPyRun & { crc: number; bytes: number; rows: number }; ENGINE_VERSION: string; STREAM_ID: string };
+  pyimport(name: string): { configure(s: string): void; preview(spec: string, tableId: number, n: number): string; Run(spec: string): IPyRun; ENGINE_VERSION: string; STREAM_ID: string };
   FS: { writeFile(path: string, data: string): void };
 }
 
@@ -77,40 +80,64 @@ async function probe() {
 
 async function run(id: number, specObj: unknown, sinkReq: Extract<TToWorker, { type: 'run' }>['sink']) {
   if (!py) throw new Error('Engine is not ready');
-  const spec = specObj as { rows: number; table: { fields: unknown[] } };
-  const chunkRows = Math.min(50_000, Math.max(1_000, Math.floor(800_000 / spec.table.fields.length)));
+  const spec = specObj as { tables: { fields: unknown[] }[] };
+  const maxFields = Math.max(...spec.tables.map((t) => t.fields.length));
+  const chunkRows = Math.min(50_000, Math.max(1_000, Math.floor(800_000 / maxFields)));
   const t0 = performance.now();
   let sink: ISink | null = null;
   let pyRun: ReturnType<typeof py.Run> | null = null;
   try {
     sink = await openSink(sinkReq);
     pyRun = py.Run(JSON.stringify(specObj));
+    const infos = JSON.parse(pyRun.table_info()) as { index: number; name: string; rows: number; file: string }[];
+    const totalRows = infos.reduce((a, t) => a + t.rows, 0);
+    const multi = infos.length > 1;
+    const activeSink = sink;
+    let fileBytes = 0;
+    const emit = async (b: Uint8Array) => {
+      fileBytes += b.byteLength;
+      await activeSink.write(b);
+    };
+    const zip = multi ? new ZipWriter(emit) : null;
+    let done = 0;
     let lastPost = 0;
-    for (let start = 0; start < spec.rows; start += chunkRows) {
-      if (cancelId === id) {
-        await sink.abort();
-        sink = null;
-        post({ type: 'cancelled', id });
-        return;
+    for (const info of infos) {
+      if (zip) await zip.startEntry(info.file);
+      for (let start = 0; start < info.rows; start += chunkRows) {
+        if (cancelId === id) {
+          await sink.abort();
+          sink = null;
+          post({ type: 'cancelled', id });
+          return;
+        }
+        const n = Math.min(chunkRows, info.rows - start);
+        const proxy = pyRun.next(info.index, start, n);
+        const buf = proxy.getBuffer('u8');
+        try {
+          if (zip) await zip.write(buf.data);
+          else await emit(buf.data);
+        } finally {
+          buf.release();
+          proxy.destroy();
+        }
+        done += n;
+        const now = performance.now();
+        if (now - lastPost > 100) {
+          lastPost = now;
+          post({ type: 'progress', id, rows: done, total: totalRows, bytes: fileBytes, elapsedMs: now - t0 });
+        }
+        await tick(); // lets a cancel message get through between chunks
       }
-      const n = Math.min(chunkRows, spec.rows - start);
-      const proxy = pyRun.next(start, n);
-      const buf = proxy.getBuffer('u8');
-      try {
-        await sink.write(buf.data);
-      } finally {
-        buf.release();
-        proxy.destroy();
+      if (zip) {
+        const st = JSON.parse(pyRun.stats()) as { crc: number[]; bytes: number[] };
+        await zip.endEntry((st.crc[info.index] as number) >>> 0, st.bytes[info.index] as number);
       }
-      const now = performance.now();
-      if (now - lastPost > 100) {
-        lastPost = now;
-        post({ type: 'progress', id, rows: start + n, bytes: pyRun.bytes, elapsedMs: now - t0 });
-      }
-      await tick(); // lets a cancel message get through between chunks
     }
+    if (zip) await zip.finish();
+    const st = JSON.parse(pyRun.stats()) as { crc: number[]; bytes: number[]; rows: number[] };
+    const tables = infos.map((t) => ({ name: t.name, rows: st.rows[t.index] as number, bytes: st.bytes[t.index] as number, crc32: (st.crc[t.index] as number) >>> 0 }));
     const closed = await sink.close();
-    const result = { rows: pyRun.rows, bytes: pyRun.bytes, crc32: pyRun.crc >>> 0, ms: Math.round(performance.now() - t0), sink: sink.kind, blob: closed.blob };
+    const result = { rows: totalRows, bytes: fileBytes, crc32: multi ? 0 : (tables[0]?.crc32 ?? 0), tables, ms: Math.round(performance.now() - t0), sink: sink.kind, blob: closed.blob };
     sink = null;
     post({ type: 'done', id, result });
   } catch (e) {
@@ -136,8 +163,8 @@ ctx.onmessage = (ev: MessageEvent<TToWorker>) => {
     case 'preview':
       try {
         if (!py) throw new Error('Engine is not ready');
-        const out = JSON.parse(py.preview(JSON.stringify(m.spec), m.rows)) as { columns: string[]; rows: unknown[][] };
-        post({ type: 'preview-result', id: m.id, columns: out.columns, rows: out.rows });
+        const out = JSON.parse(py.preview(JSON.stringify(m.spec), m.tableId, m.rows)) as { columns: string[]; rows: unknown[][]; totalRows: number };
+        post({ type: 'preview-result', id: m.id, columns: out.columns, rows: out.rows, totalRows: out.totalRows });
       } catch (e) {
         post({ type: 'error', id: m.id, message: e instanceof Error ? e.message : String(e) });
       }

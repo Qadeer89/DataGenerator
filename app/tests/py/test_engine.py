@@ -154,6 +154,13 @@ class NewTypes(unittest.TestCase):
         j = self.j([fld(1, 'p', 'pattern', pattern='{X:8}'), fld(2, 'q', 'pattern', pattern='{w:3}{a}{W:2}')])
         self.assertTrue(all(re.fullmatch(r'[0-9A-F]{8}', r['p']) and re.fullmatch(r'[a-z0-9]{3}[a-z][A-Z0-9]{2}', r['q']) for r in j))
 
+    def test_pattern_shared_vectors(self):
+        v = json.load(open('tests/pattern-vectors.json'))
+        for c in v['valid']:
+            self.assertEqual(e.pattern_has_row_number(c['p']), c['num'], c['p'])
+        for p in v['invalid']:
+            with self.assertRaises(ValueError, msg=repr(p)): e.parse_pattern(p)
+
     def test_pattern_rejects(self):
         for p in ['', 'abc', '{d', '}', '{z}', '{d:0}', '{d:33}', '{d:5-2}', '{n:13}', '{d:a}', '{d:2-}', '{w:32}{w:32}{w:1}', 'x' * 120 + '{d}', '{d}' * 31]:
             with self.assertRaises(ValueError, msg=p): e.parse_pattern(p)
