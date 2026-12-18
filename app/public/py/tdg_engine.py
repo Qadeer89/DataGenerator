@@ -228,6 +228,10 @@ def arrow_type_of(spec, t, f):
     return _ARROW.get(base_type(spec, t, f), pa.string())
 
 
+FORBIDDEN_NAMES = {"__proto__", "constructor", "prototype"}
+RESERVED_FILES = {"con", "prn", "aux", "nul"} | {f"{p}{i}" for p in ("com", "lpt") for i in range(10)}
+
+
 # ---- validation (defence in depth; the UI validated already) --------------------------------------
 def validate_spec(spec):
     L = LIMITS
@@ -249,6 +253,8 @@ def validate_spec(spec):
             raise ValueError("duplicate table id")
         ids.add(t["id"])
         _name(t.get("name"), "table name")
+        if t["name"].lower() in FORBIDDEN_NAMES:
+            raise ValueError("reserved table name")
         if t["name"].lower() in names:
             raise ValueError(f"duplicate table name {t['name']!r}")
         names.add(t["name"].lower())
@@ -280,6 +286,8 @@ def _validate_table(spec, t, T):
     seen_n, seen_i, pos = set(), set(), {}
     for idx, f in enumerate(fields):
         _name(f.get("name"), "field name")
+        if f["name"].lower() in FORBIDDEN_NAMES:
+            raise ValueError("reserved field name")
         if f["name"].lower() in seen_n:
             raise ValueError(f"duplicate field name {f['name']!r} in {t['name']}")
         seen_n.add(f["name"].lower())
@@ -935,7 +943,7 @@ class Run:
         for i, tid in enumerate(self.order):
             t = self.ctx.T[tid]
             pre = f"{i + 1:02d}_" if fmt == "sql" and multi else ""
-            self.entries.append({"static": False, "tid": tid, "file": f"{pre}{t['name']}.{F.EXT[fmt]}", "name": t["name"], "rows": self.plan.rows[tid], "w": F.make_writer(self.spec, t, self.plan)})
+            self.entries.append({"static": False, "tid": tid, "file": f"{pre}{t['name'] + ('-table' if not pre and t['name'].lower() in RESERVED_FILES else '')}.{F.EXT[fmt]}", "name": t["name"], "rows": self.plan.rows[tid], "w": F.make_writer(self.spec, t, self.plan)})
         n = len(self.entries)
         self.crc, self.bytes, self.done, self.cur = [0] * n, [0] * n, [0] * n, 0
 

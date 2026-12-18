@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { nextChunkRows, type IChunkSample } from '../lib/chunking';
 import limits from '../lib/limits.json' with { type: 'json' };
 import type { TFromWorker, TToWorker, IFeatureReport } from '../lib/protocol';
 import { ZipWriter } from '../lib/zip';
@@ -85,7 +86,7 @@ async function run(id: number, specObj: unknown, sinkReq: Extract<TToWorker, { t
   if (!py) throw new Error('Engine is not ready');
   const spec = specObj as { tables: { fields: unknown[] }[] };
   const maxFields = Math.max(...spec.tables.map((t) => t.fields.length));
-  const chunkRows = Math.min(50_000, Math.max(1_000, Math.floor(800_000 / maxFields)));
+  const deviceMemory = (navigator as { deviceMemory?: number }).deviceMemory;
   const t0 = performance.now();
   let sink: ISink | null = null;
   let pyRun: ReturnType<typeof py.Run> | null = null;
@@ -104,6 +105,12 @@ async function run(id: number, specObj: unknown, sinkReq: Extract<TToWorker, { t
     const zip = multi ? new ZipWriter(emit) : null;
     let done = 0;
     let lastPost = 0;
+    // Every post is also the heartbeat the page watches: one before and at most one per 100 ms after each chunk.
+    const progress = () => {
+      lastPost = performance.now();
+      post({ type: 'progress', id, rows: done, total: totalRows, bytes: fileBytes, elapsedMs: lastPost - t0 });
+    };
+    progress();
     for (const info of infos) {
       if (zip) await zip.startEntry(info.file);
       if (info.static) {
@@ -111,16 +118,19 @@ async function run(id: number, specObj: unknown, sinkReq: Extract<TToWorker, { t
         const buf = proxy.getBuffer('u8');
         try { await zip?.write(buf.data); } finally { buf.release(); proxy.destroy(); }
       }
-      for (let start = 0; start < info.rows; start += chunkRows) {
+      let last: IChunkSample | null = null;
+      for (let start = 0; start < info.rows; ) {
         if (cancelId === id) {
           await sink.abort();
           sink = null;
           post({ type: 'cancelled', id });
           return;
         }
-        const n = Math.min(chunkRows, info.rows - start);
+        const n = Math.min(nextChunkRows(last, maxFields, deviceMemory), info.rows - start);
+        const chunkStart = performance.now();
         const proxy = pyRun.next(info.index, start, n);
         const buf = proxy.getBuffer('u8');
+        const size = buf.data.byteLength;
         try {
           if (zip) await zip.write(buf.data);
           else await emit(buf.data);
@@ -129,11 +139,9 @@ async function run(id: number, specObj: unknown, sinkReq: Extract<TToWorker, { t
           proxy.destroy();
         }
         done += n;
-        const now = performance.now();
-        if (now - lastPost > 100) {
-          lastPost = now;
-          post({ type: 'progress', id, rows: done, total: totalRows, bytes: fileBytes, elapsedMs: now - t0 });
-        }
+        start += n;
+        last = { rows: n, bytes: size, ms: performance.now() - chunkStart };
+        if (performance.now() - lastPost > 100 || start >= info.rows) progress();
         await tick(); // lets a cancel message get through between chunks
       }
       if (zip) {
@@ -141,6 +149,7 @@ async function run(id: number, specObj: unknown, sinkReq: Extract<TToWorker, { t
         await zip.endEntry((st.crc[info.index] as number) >>> 0, st.bytes[info.index] as number);
       }
     }
+    post({ type: 'finalizing', id }); // flushing a large file to disk can take a while
     if (zip) await zip.finish();
     const st = JSON.parse(pyRun.stats()) as { crc: number[]; bytes: number[]; rows: number[] };
     const tables = infos.map((t) => ({ name: t.name, rows: st.rows[t.index] as number, bytes: st.bytes[t.index] as number, crc32: (st.crc[t.index] as number) >>> 0 }));

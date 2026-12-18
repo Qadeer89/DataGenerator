@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FIELD_TYPES, LIMITS, validateSpec, type TField, type TFieldType, type TSpec, type TTable } from '../lib/schema';
 import { DEFAULT_FIELDS, FIELD_META, defaultName, firstReferenceTarget, makeField, retype } from '../lib/field-meta';
-import { EngineClient, type IBootState } from '../lib/engine-client';
+import { EngineClient, WorkerStalledError, type IBootState } from '../lib/engine-client';
 import type { IFeatureReport, IRunResult, TSinkRequest } from '../lib/protocol';
 import { DIALECTS, DIALECT_INFO, FORMATS, FORMAT_IDS, PARQUET_CODECS, isTabular, type TDialect, type TFormatId, type TParquetCodec } from '../lib/formats';
 import { outputFile } from '../lib/output';
@@ -81,7 +81,9 @@ export default function Generator() {
     return { fieldMap, tableMap, general };
   }, [validation, tables]);
 
-  // Boot the engine once. The worker never touches the network except for our own origin.
+  const [engineEpoch, setEngineEpoch] = useState(0); // bumped to replace a stalled worker
+
+  // Boot the engine once (and again after a stall). The worker never touches the network except for our own origin.
   useEffect(() => {
     const client = new EngineClient();
     clientRef.current = client;
@@ -97,6 +99,11 @@ export default function Generator() {
       client.terminate();
       clientRef.current = null;
     };
+  }, [engineEpoch]);
+
+  const restartEngine = useCallback(() => {
+    setEngine({ state: 'loading', boot: { step: 0, total: 6, label: 'Restarting' } });
+    setEngineEpoch((n) => n + 1);
   }, []);
 
   // Live preview of the active table, debounced; stale answers are dropped.
@@ -108,11 +115,11 @@ export default function Generator() {
     const t = setTimeout(() => {
       clientRef.current?.preview(specForPreview, tid, 10).then(
         (p) => { if (seq === previewSeq.current) { setPreview({ ...p, tableId: tid }); setPreviewError(null); } },
-        (e: Error) => { if (seq === previewSeq.current) setPreviewError(e.message); },
+        (e: Error) => { if (e instanceof WorkerStalledError) restartEngine(); if (seq === previewSeq.current) setPreviewError(e.message); },
       );
     }, 350);
     return () => clearTimeout(t);
-  }, [engine.state, specForPreview, run.state, active.id]);
+  }, [engine.state, specForPreview, run.state, active.id, restartEngine]);
 
   const updateTable = useCallback((t: TTable) => setTables((ts) => ts.map((x) => (x.id === t.id ? t : x))), []);
   const setFields = (fn: (fs: TField[]) => TField[]) => setTables((ts) => ts.map((t) => (t.id === activeId ? { ...t, fields: fn(t.fields) } : t)));
@@ -259,6 +266,7 @@ export default function Generator() {
       } else if (result.blob) downloadBlob(new Blob([result.blob], { type: out.mime }), fileName);
       setRun({ state: 'done', result, fileName, notes: choice.notes });
     } catch (e) {
+      if (e instanceof WorkerStalledError) restartEngine();
       setRun({ state: 'failed', message: e instanceof Error ? e.message : String(e) });
       if (sink.kind === 'opfs') void removeStaging(runId);
     } finally {

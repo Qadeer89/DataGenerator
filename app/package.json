@@ -11,7 +11,7 @@
     "typecheck": "astro check",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:py": "python -I tests/py/test_engine.py",
+    "test:py": "python -I tests/py/test_engine.py && python -I tests/py/test_formats.py && python -I tests/py/test_security.py",
     "test:e2e": "playwright test --grep-invert @limit",
     "test:e2e:limit": "playwright test --grep @limit",
     "check": "npm run typecheck && npm run lint && npm test && npm run test:py"

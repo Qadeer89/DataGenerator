@@ -33,6 +33,11 @@ const skew = z.number().int().min(2).max(6).default(2);
 const dateStr = z.string().refine(isRealDate, 'Use a real date as YYYY-MM-DD');
 const datetimeStr = z.string().refine(isRealDatetime, 'Use a real date and time as YYYY-MM-DDTHH:MM:SS');
 
+// Names become object keys in JSON output and in tools that read it; these three are unsafe there.
+const FORBIDDEN_NAMES = new Set(['__proto__', 'constructor', 'prototype']);
+const nameStr = z.string().min(1).max(limits.maxNameLength).regex(NAME_RE, 'Use letters, digits and underscore; start with a letter or underscore')
+  .refine((s) => !FORBIDDEN_NAMES.has(s.toLowerCase()), 'This name is reserved');
+
 export const RULE_OPS = ['eq', 'ne', 'gt', 'ge', 'lt', 'le', 'in', 'is_null', 'not_null'] as const;
 const scalar = z.union([z.string().max(limits.maxEnumValueLength).refine((s) => !CONTROL_RE.test(s), 'No control characters'), z.number(), z.boolean()]);
 export const RuleSchema = z.object({
@@ -43,7 +48,7 @@ export type TRule = z.infer<typeof RuleSchema>;
 
 const base = {
   id: fieldId,
-  name: z.string().min(1).max(limits.maxNameLength).regex(NAME_RE, 'Use letters, digits and underscore; start with a letter or underscore'),
+  name: nameStr,
   nullable: z.boolean().default(false),
   nullProbability: z.number().min(0).max(1).default(0),
   guard: z.enum(['default', 'off']).default('default'),
@@ -91,7 +96,7 @@ export type TCount = z.infer<typeof CountSchema>;
 
 export const TableSchema = z.object({
   id: tableId,
-  name: z.string().min(1).max(limits.maxNameLength).regex(NAME_RE, 'Use letters, digits and underscore; start with a letter or underscore'),
+  name: nameStr,
   rows: z.number().int().min(1).max(limits.maxRows).optional(),
   perParent: z.object({ parent: tableId, via: fieldId, count: CountSchema }).strict().optional(),
   uniquePair: z.tuple([fieldId, fieldId]).optional(),

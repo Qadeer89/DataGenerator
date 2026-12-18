@@ -48,6 +48,7 @@ export type TFromWorker =
   | { type: 'features'; report: IFeatureReport }
   | { type: 'preview-result'; id: number; columns: string[]; rows: unknown[][]; totalRows: number }
   | { type: 'progress'; id: number; rows: number; total: number; bytes: number; elapsedMs: number }
+  | { type: 'finalizing'; id: number }
   | { type: 'done'; id: number; result: IRunResult }
   | { type: 'cancelled'; id: number }
   | { type: 'error'; id: number; message: string };

@@ -56,3 +56,21 @@ Sink write time was 0.46 s of the 33.2 s, so generation plus serialization domin
 ## Not measured
 
 Real phones, Safari, Edge, throttled disks, 10M+ rows, multi-table referential runs, preview latency, UI frame drops during generation, concurrent tabs.
+
+## Phase 4 (2026-12-18): large runs with integrity check
+
+Same laptop (i5-1135G7, 31.7 GB, Windows 11), one run each, persistent profile, storage path OPFS then download, default 8 fields, CSV. Engine 2.0.0, adaptive chunking. Time is click to finished download.
+
+| Browser | Rows | Bytes | Seconds | Rows/s | Browser memory, before and peak | Identical to native |
+|---|---|---|---|---|---|---|
+| Chrome | 1,000,000 | 99,388,853 | 4.8 | 210k | 1045 to 1059 MB | yes |
+| Chrome | 5,000,000 | 505,820,774 | 24.2 | 207k | 1052 to 1082 MB | yes |
+| Chrome | 10,000,000 | 1,013,874,059 | 47.6 | 210k | 1048 to 1086 MB | yes |
+| Firefox | 1,000,000 | 99,388,853 | 3.9 | 253k | not measured | yes |
+| Firefox | 5,000,000 | 505,820,774 | 20.7 | 241k | not measured | yes |
+
+Integrity: CRC32 and size equal to the native engine, row count, ids 1..n, column count, unique emails (`tests/bench/verify_large.py`).
+
+To repeat above the product cap, raise `maxRows`, `maxTotalRows` and `maxEstimatedOutputBytes` in `src/lib/limits.json`, build, run `node tests/bench/bench.mjs <rows> [firefox]`, then restore the file.
+
+The product cap stays at 1,000,000 rows per table. These numbers are for one machine, one narrow table and CSV only; they are not a claim for phones, Safari or other formats.

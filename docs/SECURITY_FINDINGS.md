@@ -20,3 +20,25 @@ Severity is for the product design, not for a live system (nothing is deployed).
 | 14 | SQL escaping differs per dialect (quotes, backslashes, identifiers) | not yet tested | Medium | Phase 3 verification against real engines before claiming SQL support |
 | 15 | Supply chain: runtime wheels from PyPI/jsdelivr | S8 | Medium | All runtime files vendored with sha256 and a manifest; build fails on mismatch; no CDN at runtime |
 | 16 | COOP/COEP not needed (no SharedArrayBuffer) | S6 | Info | Do not enable COEP: it breaks ad embeds |
+
+## Phase 4 (2026-12-18): SECURITY_PLAN.md threat by threat
+
+| # | Threat | Result | Evidence |
+|---|---|---|---|
+| 1 | XSS | Pass | `security.spec.ts`: payloads from an imported schema stay text in preview and all 15 formats, no dialog, no injected element |
+| 2 | Code execution | Pass | `security.test.ts` static scan of `src` and `public/py` for eval, exec, Function, query/eval, innerHTML, pickle |
+| 3 | Malicious import, prototype pollution | Fixed, pass | `__proto__`, `constructor`, `prototype` were accepted as table and field names; now refused in UI and engine |
+| 4 | ReDoS | Pass | No user regex is executed; pathological patterns finish or are refused in under 2 s |
+| 5 | SQL injection in scripts | Pass for SQLite only | Hostile values stored as text in real SQLite. Other dialects are still syntax-parsed only |
+| 6 | CSV/TSV formula injection | Pass | No cell starts with `= + - @`; XLSX has no formula cells. Not opened in a desktop spreadsheet |
+| 7 | Path traversal, ZIP slip | Fixed, pass | Names are an allow list; Windows device names (`CON`, `NUL`, `COM1`...) now get a `-table` suffix |
+| 8 | Resource exhaustion | Fixed, pass | Caps enforced; added 30 s worker stall watchdog (terminate and restart) and adaptive chunking |
+| 9 | Zip bombs | Pass | Archives are not accepted |
+| 10 | Exfiltration | Pass | All 15 formats: only same-origin GET, no bodies, no canary in URLs; CSP blocks off-origin fetch |
+| 11 | Dependencies | Accepted risk | Runtime files match the sha256 manifest. `npm audit`: 4 moderate in `css-what` via `svgo` via `astro`, build time only, no user input reaches it |
+| 12 | Ad scripts | Pass (no ads exist) | Re-test in Phase 5 |
+| 13 | Framing | Pass on local server | `frame-ancestors 'none'`, `X-Frame-Options: DENY`. Production server config is Phase 6 |
+| 14 | Leaky error reports | Pass | No remote error reporting exists |
+| 15 | Misleading output | Unchanged | Synthetic ranges and UI note |
+
+Open: Chrome may hold back the 11th automatic download of one page when the anchor fallback is used (seen in automated Chrome; the normal Chrome path is the save dialog, and Firefox was not affected). The app still says "Done" in that case.
