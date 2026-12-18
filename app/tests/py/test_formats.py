@@ -179,5 +179,97 @@ class Zip(unittest.TestCase):
         self.assertEqual([x['file'] for x in r.entries], ['customers.ndjson', 'orders.ndjson'])
 
 
+
+# ---------------- part 2 ----------------
+import zlib as _zlib
+
+
+class Part2(unittest.TestCase):
+    fmts = ('mongodb', 'elasticsearch', 'couchdb', 'dynamodb', 'firebase', 'redis', 'xlsx', 'avro')
+
+    def test_chunk_independent(self):
+        sp = spec(NASTY, 12000)
+        for fmt in self.fmts:
+            outs = {render_all(with_fmt(sp, fmt), c)[0][0] for c in (700, 5000, 12000)}
+            self.assertEqual(len(outs), 1, fmt)
+
+    def j(self, n=800):
+        return json.loads(render_all(with_fmt(spec(NASTY, n), 'json'))[0][0])
+
+    def test_mongodb_lines(self):
+        lines = render_all(with_fmt(spec(NASTY, 800), 'mongodb'), 300)[0][0].decode().split('\n'); self.assertEqual(lines.pop(), '')
+        for got, ref in zip(map(json.loads, lines), self.j()):
+            self.assertEqual(got['d'], {'$date': ref['d'] + 'T00:00:00Z'}); self.assertEqual(got['dt'], {'$date': ref['dt'] + 'Z'}); self.assertEqual(got['e'], ref['e']); self.assertEqual(got['n'], ref['n'])
+
+    def test_elasticsearch_bulk(self):
+        lines = render_all(with_fmt(spec(NASTY, 800), 'elasticsearch'), 300)[0][0].decode().split('\n'); self.assertEqual(lines.pop(), '')
+        self.assertEqual(len(lines), 1600)
+        for i, ref in enumerate(self.j()):
+            act, doc = json.loads(lines[2 * i]), json.loads(lines[2 * i + 1])
+            self.assertEqual(act, {'index': {'_index': 't', '_id': str(ref['id'])}})
+            self.assertEqual(doc, {k: v for k, v in ref.items() if v is not None})
+
+    def test_couchdb_bulk_docs(self):
+        got = json.loads(render_all(with_fmt(spec(NASTY, 800), 'couchdb'), 300)[0][0])
+        self.assertEqual(got['docs'], [{k: v for k, v in r.items() if v is not None} for r in self.j()])
+
+    def test_dynamodb_lines(self):
+        lines = render_all(with_fmt(spec(NASTY, 800), 'dynamodb'), 300)[0][0].decode().split('\n'); self.assertEqual(lines.pop(), '')
+        for line, ref in zip(lines, self.j()):
+            it = json.loads(line)['Item']
+            self.assertEqual(it['id'], {'N': str(ref['id'])}); self.assertEqual(it['e'], {'S': ref['e']}); self.assertEqual(it['b'], {'BOOL': ref['b']})
+            self.assertEqual(it['n'], {'NULL': True} if ref['n'] is None else {'N': str(ref['n'])})
+            self.assertEqual(it['dt'], {'S': ref['dt']})
+
+    def test_firebase_tree(self):
+        got = json.loads(render_all(with_fmt(spec(NASTY, 800), 'firebase'), 300)[0][0])
+        ref = self.j(); tree = got['t']; self.assertEqual(len(tree), 800)
+        for r in ref: self.assertEqual(tree[str(r['id'])], {k: v for k, v in r.items() if v is not None})
+
+    def test_redis_resp_parses(self):
+        data = render_all(with_fmt(spec(NASTY, 600), 'redis'), 250)[0][0]
+        pos, cmds = 0, []
+        while pos < len(data):
+            assert data[pos:pos + 1] == b'*'; end = data.index(b'\r\n', pos); n = int(data[pos + 1:end]); pos = end + 2; args = []
+            for _ in range(n):
+                assert data[pos:pos + 1] == b'$'; end = data.index(b'\r\n', pos); ln = int(data[pos + 1:end]); pos = end + 2
+                args.append(data[pos:pos + ln].decode()); pos += ln; assert data[pos:pos + 2] == b'\r\n'; pos += 2
+            cmds.append(args)
+        self.assertEqual(len(cmds), 600)
+        for args, ref in zip(cmds, self.j(600)):
+            self.assertEqual(args[0], 'HSET'); self.assertEqual(args[1], f"t:{ref['id']}")
+            h = dict(zip(args[2::2], args[3::2]))
+            self.assertEqual(set(h), {k for k, v in ref.items() if v is not None}); self.assertEqual(h['e'], ref['e'])
+
+    def test_xlsx_readable_and_equal(self):
+        import openpyxl, datetime as dt
+        out = render_all(with_fmt(spec(NASTY, 3000), 'xlsx'), 700)[0][0]
+        self.assertEqual(zipfile.ZipFile(io.BytesIO(out)).testzip(), None)
+        ws = openpyxl.load_workbook(io.BytesIO(out), read_only=True).active
+        rows = list(ws.iter_rows(values_only=True)); self.assertEqual(list(rows[0]), [f['name'] for f in NASTY]); self.assertEqual(len(rows), 3001)
+        for row, ref in zip(rows[1:], self.j(3000)):
+            self.assertEqual(row[0], ref['id']); self.assertEqual(row[1], ref['e']); self.assertEqual(row[2], ref['n']); self.assertAlmostEqual(row[3], ref['f'], places=6)
+            self.assertEqual(row[4], ref['b']); self.assertEqual(row[5].date().isoformat(), ref['d']); self.assertLess(abs((row[6] - dt.datetime.fromisoformat(ref['dt'])).total_seconds()), 1)
+            self.assertEqual(row[7], ref['s'])
+
+    def test_xlsx_row_cap(self):
+        with self.assertRaises(ValueError): e.Run(json.dumps(with_fmt(spec(NASTY, 100001), 'xlsx')))
+
+    def test_avro_readable_and_equal(self):
+        import fastavro, datetime as dt
+        out = render_all(with_fmt(spec(NASTY, 4000), 'avro'), 700)[0][0]
+        recs = list(fastavro.reader(io.BytesIO(out))); self.assertEqual(len(recs), 4000)
+        for got, ref in zip(recs, self.j(4000)):
+            self.assertEqual(got['id'], ref['id']); self.assertEqual(got['e'], ref['e']); self.assertEqual(got['n'], ref['n']); self.assertEqual(got['f'], ref['f']); self.assertEqual(got['b'], ref['b'])
+            self.assertEqual(got['d'].isoformat(), ref['d']); self.assertEqual(got['dt'].replace(tzinfo=None).isoformat(), ref['dt']); self.assertEqual(got['s'], ref['s'])
+
+    def test_avro_large_ints_and_negatives(self):
+        import fastavro
+        sp = spec([fld(1, 'n', 'integer', min=-1000000000000, max=1000000000000), fld(2, 'x', 'integer', min=-3, max=3)], 5000)
+        recs = list(fastavro.reader(io.BytesIO(render_all(with_fmt(sp, 'avro'))[0][0])))
+        ref = json.loads(render_all(with_fmt(sp, 'json'))[0][0])
+        self.assertEqual([(r['n'], r['x']) for r in recs], [(r['n'], r['x']) for r in ref])
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=1)

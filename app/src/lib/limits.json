@@ -23,5 +23,6 @@
   "maxFieldId": 100000,
   "maxTableId": 1000,
   "maxSeed": 4294967295,
-  "maxSchemaFileBytes": 1048576
+  "maxSchemaFileBytes": 1048576,
+  "xlsxMaxRows": 100000
 }

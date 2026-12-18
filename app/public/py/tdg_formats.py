@@ -14,8 +14,8 @@ import pyarrow.parquet as pq
 
 import tdg_engine as E
 
-FORMATS = ("csv", "tsv", "json", "ndjson", "xml", "sql", "parquet")
-EXT = {"csv": "csv", "tsv": "tsv", "json": "json", "ndjson": "ndjson", "xml": "xml", "sql": "sql", "parquet": "parquet"}
+FORMATS = ("csv", "tsv", "json", "ndjson", "xml", "sql", "parquet", "mongodb", "elasticsearch", "couchdb", "dynamodb", "firebase", "redis", "xlsx", "avro")
+EXT = {"csv": "csv", "tsv": "tsv", "json": "json", "ndjson": "ndjson", "xml": "xml", "sql": "sql", "parquet": "parquet", "mongodb": "jsonl", "elasticsearch": "ndjson", "couchdb": "json", "dynamodb": "json", "firebase": "json", "redis": "resp", "xlsx": "xlsx", "avro": "avro"}
 DIALECTS = ("postgresql", "mysql", "mariadb", "sqlite", "sqlserver", "oracle", "snowflake", "redshift", "bigquery")
 PARQUET_CODECS = ("none", "snappy", "gzip", "zstd")
 PARQUET_ROW_GROUP = 50_000  # fixed grid: row groups do not depend on the chunk size
@@ -364,4 +364,8 @@ def make_writer(spec, t, plan):
         return SqlW(spec, t, plan)
     if f == "parquet":
         return ParquetW(spec, t)
+    import tdg_formats2 as G
+    cls = {"mongodb": G.MongoW, "elasticsearch": G.EsW, "couchdb": G.CouchW, "dynamodb": G.DdbW, "firebase": G.FirebaseW, "redis": G.RedisW, "xlsx": G.XlsxW, "avro": G.AvroW}.get(f)
+    if cls:
+        return cls(spec, t)
     raise ValueError("unsupported format")

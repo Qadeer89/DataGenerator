@@ -44,7 +44,7 @@ async function boot(baseUrl: string) {
       await pyodide.loadPackage(pkgs[i] as string);
     }
     step(5);
-    for (const file of ['tdg_engine.py', 'tdg_formats.py']) {
+    for (const file of ['tdg_engine.py', 'tdg_formats.py', 'tdg_formats2.py']) {
       const src = await (await fetch(baseUrl + 'py/' + file)).text();
       pyodide.FS.writeFile('/home/pyodide/' + file, src);
     }

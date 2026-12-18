@@ -923,6 +923,8 @@ class Run:
         import tdg_formats as F
         self.spec = validate_spec(json.loads(spec_json))
         self.plan = Plan(self.spec)
+        if self.spec["format"] == "xlsx" and any(r > LIMITS["xlsxMaxRows"] for r in self.plan.rows.values()):
+            raise ValueError("xlsx files are limited to " + str(LIMITS["xlsxMaxRows"]) + " rows per table")
         self.ctx = Ctx(self.spec, self.plan)
         self.order = self.plan.order
         fmt, multi = self.spec["format"], len(self.order) > 1

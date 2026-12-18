@@ -98,3 +98,23 @@ A format counts as supported only after the Phase 1 automated verification passe
 | SQL INSERT | Generation measured (about 270k rows/s) | not yet run against real engines | Dialect escaping unverified; do not claim support yet |
 | NDJSON | Measured (112k rows/s via pandas) | not independently verified | Consider pyarrow path |
 | ORC | Unsupported in Pyodide pyarrow | n/a | Do not offer |
+
+## 8. Phase 3 results (2026-12-18)
+
+L1 = loaded by an independent reader or a real engine in our automated tests, values compared. L2 = structure or syntax checked only, never loaded into the real target system. The UI shows these labels.
+
+| Format | Level | What was actually checked |
+|---|---|---|
+| CSV, TSV | L1 | Python csv module, all rows, chunk-size independence, bytes equal to native engine |
+| JSON, NDJSON | L1 | json parser; NDJSON equals JSON export row by row |
+| XML | L1 | ElementTree, equal to the JSON export, nil elements |
+| SQL SQLite | L1 | Script executed in SQLite: counts, values, PK/UNIQUE, `PRAGMA foreign_key_check`, many-to-many unique pair, drop script |
+| SQL PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, Snowflake, Redshift, BigQuery | L2 | Parsed by sqlglot in the matching dialect (CREATE + INSERT present). Not run on a real server (no server available locally; no Docker). |
+| Parquet | L1 | Native pyarrow and DuckDB read back; schema, row groups (50,000 grid), values, FK join; codecs none, snappy, gzip, zstd. Browser (pyarrow 22) and native (26) bytes differ, so content is compared. |
+| XLSX | L1 | openpyxl read back (header, values, dates, booleans, nulls); capped at 100,000 rows per table. Not opened in desktop Excel. |
+| Avro | L1 | fastavro read back, every value compared with the JSON export; large and negative integers; fixed 10,000-row block grid |
+| MongoDB JSON lines | L2 | Parsed, Extended JSON dates; not imported into mongod |
+| Elasticsearch bulk, CouchDB _bulk_docs, DynamoDB JSON lines, Firebase JSON | L2 | Parsed and compared with JSON export; not loaded into the real services |
+| Redis RESP | L2 | Independent RESP parser, HSET fields equal JSON export; not piped into a real Redis |
+
+Not implemented in Phase 3: TXT / fixed width, ORC, gzip compression wrapper, partitioned output, folder output. They are listed as planned, not supported.

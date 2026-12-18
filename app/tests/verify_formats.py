@@ -28,6 +28,27 @@ if kind == 'tsv':
 elif kind == 'ndjson':
     lines = open(path, encoding='utf-8').read().split('\n'); check(lines.pop() == '', 'final newline')
     objs = [json.loads(x) for x in lines]; check(len({tuple(o) for o in objs}) == 1, 'same keys'); rep['rows'] = len(objs)
+elif kind in ('mongodb', 'elasticsearch', 'dynamodb'):
+    lines = open(path, encoding='utf-8').read().split('\n'); check(lines.pop() == '', 'final newline'); objs = [json.loads(x) for x in lines]
+    rep['rows'] = len(objs) // 2 if kind == 'elasticsearch' else len(objs)
+elif kind == 'couchdb':
+    rep['rows'] = len(json.load(open(path, encoding='utf-8'))['docs'])
+elif kind == 'firebase':
+    d = json.load(open(path, encoding='utf-8')); rep['rows'] = len(next(iter(d.values())))
+elif kind == 'redis':
+    data = open(path, 'rb').read(); pos = n = 0
+    while pos < len(data):
+        check(data[pos:pos + 1] == b'*', 'array header'); end = data.index(b'\r\n', pos); cnt = int(data[pos + 1:end]); pos = end + 2
+        for _ in range(cnt):
+            end = data.index(b'\r\n', pos); ln = int(data[pos + 1:end]); pos = end + 2 + ln + 2
+        n += 1
+    rep['rows'] = n
+elif kind == 'xlsx':
+    import openpyxl
+    ws = openpyxl.load_workbook(open(path, 'rb'), read_only=True).active; rep['rows'] = sum(1 for _ in ws.iter_rows(values_only=True)) - 1
+elif kind == 'avro':
+    import fastavro
+    rep['rows'] = sum(1 for _ in fastavro.reader(open(path, 'rb')))
 elif kind == 'xml':
     root = ET.parse(path).getroot(); rep['rows'] = len(root); check(root.tag == 'rows' and all(r.tag == 'row' for r in root), 'structure')
 elif kind == 'sql':

@@ -18,6 +18,14 @@ const CASES: { name: string; format: string; ui: Record<string, string>; opts: o
   { name: 'NDJSON', format: 'ndjson', ui: {}, opts: {}, kind: 'ndjson', file: 'customers.ndjson' },
   { name: 'XML', format: 'xml', ui: {}, opts: {}, kind: 'xml', file: 'customers.xml' },
   { name: 'SQL (SQLite)', format: 'sql', ui: { '#dialect': 'sqlite' }, opts: {}, kind: 'sql', file: 'customers.sql' },
+  { name: 'MongoDB', format: 'mongodb', ui: {}, opts: {}, kind: 'mongodb', file: 'customers.jsonl' },
+  { name: 'Elasticsearch bulk', format: 'elasticsearch', ui: {}, opts: {}, kind: 'elasticsearch', file: 'customers.ndjson' },
+  { name: 'CouchDB', format: 'couchdb', ui: {}, opts: {}, kind: 'couchdb', file: 'customers.json' },
+  { name: 'DynamoDB', format: 'dynamodb', ui: {}, opts: {}, kind: 'dynamodb', file: 'customers.json' },
+  { name: 'Firebase', format: 'firebase', ui: {}, opts: {}, kind: 'firebase', file: 'customers.json' },
+  { name: 'Redis', format: 'redis', ui: {}, opts: {}, kind: 'redis', file: 'customers.resp' },
+  { name: 'Excel', format: 'xlsx', ui: {}, opts: {}, kind: 'xlsx', file: 'customers.xlsx' },
+  { name: 'Avro', format: 'avro', ui: {}, opts: {}, kind: 'avro', file: 'customers.avro' },
   { name: 'Parquet snappy', format: 'parquet', ui: { '#codec': 'snappy' }, opts: {}, kind: 'parquet', file: 'customers.parquet' },
   { name: 'Parquet zstd', format: 'parquet', ui: { '#codec': 'zstd' }, opts: { parquet: { compression: 'zstd' } }, kind: 'parquet', file: 'customers.parquet' },
 ];
@@ -33,8 +41,8 @@ for (const c of CASES) {
     expect(download.suggestedFilename()).toBe(c.file);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tdg-fmt-'));
     const ref = nativeReference(single(c.format, 60_000, c.opts), dir);
-    // Parquet bytes depend on the pyarrow version (browser 22, native 26), so for Parquet the content is compared, not the bytes.
-    if (c.kind !== 'parquet') {
+    // Parquet bytes depend on the pyarrow version (browser 22, native 26), and XLSX on the zlib build, so for those the content is compared, not the bytes.
+    if (c.kind !== 'parquet' && c.kind !== 'xlsx') {
       expect(file.length).toBe(ref.bytes);
       expect(crc32(file)).toBe(ref.crc32);
       expect(await page.getByTestId('crc32').innerText()).toBe(hex(ref.crc32));
@@ -102,4 +110,12 @@ test('format notes are shown and CSV-only options hide for other formats', async
   await expect(page.getByTestId('format-note')).toContainText('Best choice for large data');
   await setRowsAndFormat(page, 100, 'parquet');
   await expect(page.locator('#codec')).toBeVisible();
+});
+
+test('Excel is refused above 100,000 rows with a clear message', async ({ page }) => {
+  await openGenerator(page);
+  await chooseFormat(page, 'xlsx');
+  await page.fill('#table-rows', '100001');
+  await expect(page.getByTestId('generate')).toBeDisabled();
+  await expect(page.getByRole('alert').first()).toContainText('100000');
 });

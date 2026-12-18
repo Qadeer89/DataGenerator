@@ -1,4 +1,4 @@
-export const FORMAT_IDS = ['csv', 'tsv', 'json', 'ndjson', 'xml', 'sql', 'parquet'] as const;
+export const FORMAT_IDS = ['csv', 'tsv', 'json', 'ndjson', 'xml', 'sql', 'parquet', 'mongodb', 'elasticsearch', 'couchdb', 'dynamodb', 'firebase', 'redis', 'xlsx', 'avro'] as const;
 export type TFormatId = (typeof FORMAT_IDS)[number];
 
 export const DIALECTS = ['postgresql', 'mysql', 'mariadb', 'sqlite', 'sqlserver', 'oracle', 'snowflake', 'redshift', 'bigquery'] as const;
@@ -27,6 +27,14 @@ export const FORMATS: Record<TFormatId, IFormatInfo> = {
   xml: { label: 'XML', ext: 'xml', mime: 'application/xml', level: 'L1', verified: 'Parsed with a standard XML parser and compared with the JSON export.', note: 'An empty value is written as <field nil="true"/>.' },
   sql: { label: 'SQL INSERT script', ext: 'sql', mime: 'application/sql', level: 'L1', verified: 'SQLite: the script was executed and the rows checked. Other dialects: syntax parsed only, not run on a real server.', note: 'For millions of rows a bulk loader (COPY, LOAD DATA, bq load) is much faster than INSERT scripts.' },
   parquet: { label: 'Parquet', ext: 'parquet', mime: 'application/vnd.apache.parquet', level: 'L1', verified: 'Read back with the native pyarrow and DuckDB readers; schema, row groups and values compared.' },
+  mongodb: { label: 'MongoDB (mongoimport JSON lines)', ext: 'jsonl', mime: 'application/x-ndjson', level: 'L2', verified: 'Every line parsed as JSON; dates written as Extended JSON {"$date": ...}. Not imported into a real MongoDB server.', note: 'Use mongoimport --file name.jsonl.' },
+  elasticsearch: { label: 'Elasticsearch / OpenSearch bulk', ext: 'ndjson', mime: 'application/x-ndjson', level: 'L2', verified: 'Action and document lines parsed as JSON and compared with the JSON export. Not loaded into a real cluster.', note: 'POST it to _bulk with Content-Type application/x-ndjson. Null fields are left out.' },
+  couchdb: { label: 'CouchDB _bulk_docs', ext: 'json', mime: 'application/json', level: 'L2', verified: 'Parsed as JSON and compared with the JSON export. Not loaded into a real CouchDB.', note: 'POST it to /db/_bulk_docs. CouchDB assigns the _id values. Null fields are left out.' },
+  dynamodb: { label: 'DynamoDB JSON lines', ext: 'json', mime: 'application/json', level: 'L2', verified: 'Every line parsed and the type descriptors (S, N, BOOL, NULL) checked against the JSON export. Not imported into real DynamoDB.', note: 'Format used by import from S3. Numbers are strings, as DynamoDB requires.' },
+  firebase: { label: 'Firebase Realtime Database JSON', ext: 'json', mime: 'application/json', level: 'L2', verified: 'Parsed as JSON and compared with the JSON export. Not imported into a real Firebase project.', note: 'Keys are the key field value, or the row number. Null fields are left out.' },
+  redis: { label: 'Redis (RESP, one HSET per row)', ext: 'resp', mime: 'application/octet-stream', level: 'L2', verified: 'Parsed with an independent RESP reader and compared with the JSON export. Not piped into a real Redis server.', note: 'Load it with redis-cli --pipe < file.resp. Null fields are skipped.' },
+  xlsx: { label: 'Excel (.xlsx)', ext: 'xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', level: 'L1', verified: 'Read back with openpyxl; values, dates and the header row compared. Not opened in desktop Excel.', note: 'Limited to 100,000 rows per table so the file opens quickly. Excel itself allows 1,048,575 data rows.' },
+  avro: { label: 'Apache Avro', ext: 'avro', mime: 'application/avro', level: 'L1', verified: 'Read back with the fastavro reader; every value compared with the JSON export.', note: 'Every column is nullable. Dates use the Avro date logical type, datetimes timestamp-millis.' },
 };
 
 export const DIALECT_INFO: Record<TDialect, { label: string; level: TLevel; verified: string; maxIdent: number }> = {

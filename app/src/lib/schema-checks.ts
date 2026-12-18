@@ -104,6 +104,13 @@ export function checkSpec(spec: TSpec, add: TAdd): void {
     tNames.add(t.name.toLowerCase());
   });
   spec.tables.forEach((t, ti) => checkTable(spec, t, ['tables', ti], add));
+  if (spec.format === 'xlsx') {
+    const rows = estimateRows(spec);
+    spec.tables.forEach((t, ti) => {
+      const n = rows.get(t.id) ?? 0;
+      if (n > limits.xlsxMaxRows) add(['tables', ti, 'rows'], `Excel files are limited to ${limits.xlsxMaxRows} rows per table here (table has about ${n}). Use CSV, Parquet or NDJSON for larger data.`);
+    });
+  }
   if (spec.format === 'sql') {
     const lim = DIALECT_INFO[spec.sql.dialect].maxIdent;
     spec.tables.forEach((t, ti) => {

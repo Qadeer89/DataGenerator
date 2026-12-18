@@ -136,8 +136,8 @@ export function estimateRowBytes(fields: readonly TField[], format: TFormatId): 
     if (fl.type === 'enum') v = Math.max(...fl.values.map((x) => x.length), 1);
     if (fl.type === 'pattern') v = Math.min(60, Math.max(8, fl.pattern.length + 4));
     if (fl.type === 'sentence') v = Math.round(((fl.minWords + fl.maxWords) / 2) * 7);
-    const named = format === 'json' || format === 'ndjson' ? fl.name.length + 6 : format === 'xml' ? fl.name.length * 2 + 9 : format === 'sql' ? 4 : 0;
-    total += (format === 'parquet' ? Math.ceil(v * 0.5) : v) + 1 + named;
+    const named = ['json', 'ndjson', 'mongodb', 'elasticsearch', 'couchdb', 'dynamodb', 'firebase'].includes(format) ? fl.name.length + 8 : format === 'redis' ? fl.name.length + 12 : format === 'xlsx' ? 40 : format === 'xml' ? fl.name.length * 2 + 9 : format === 'sql' ? 4 : 0;
+    total += (format === 'parquet' || format === 'avro' ? Math.ceil(v * 0.6) : v) + 1 + named;
   }
   return Math.ceil(total * 1.25) + (format === 'json' || format === 'xml' ? 4 : 0) + (format === 'sql' ? 8 : 0);
 }
