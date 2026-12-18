@@ -28,8 +28,10 @@ def spec(fields, rows=1000, fmt='csv', seed=7, csvopt=None):
 
 def render_all(sp, chunk=50000):
     r = e.Run(json.dumps(sp)); outs = []
-    for ti, tid in enumerate(r.order):
-        total = r.plan.rows[tid]; out = b''
+    for ti, en in enumerate(r.entries):
+        if en['static']:
+            outs.append(r.static_bytes(ti)); continue
+        total = en['rows']; out = b''
         for s in range(0, total, chunk):
             out += r.next(ti, s, min(chunk, total - s))
         outs.append(out)
@@ -80,7 +82,7 @@ class Phase1Compat(unittest.TestCase):
             self.assertEqual(uuid.UUID(v).version, 4)
         self.assertTrue(set(col('e')) <= {'a', 'b "q"', 'c\\d', "it's"})
         self.assertTrue(800 < col('ci').count('') < 1200)
-        self.assertEqual(r.rows, [5000]); self.assertEqual(r.bytes, [len(out)])
+        self.assertEqual(r.done, [5000]); self.assertEqual(r.bytes, [len(out)])
 
     def test_formula_guard_options(self):
         f = [fld(1, 'ph', 'phone', phoneFormat='international')]
@@ -122,7 +124,7 @@ class Phase1Compat(unittest.TestCase):
             spec(STD, seed=-1), spec([fld(1, 'n', 'integer', min=5, max=1, unique=False)]), spec([fld(1, 'n', 'integer', min=0, max=5, unique=True)], rows=100),
             spec([fld(1, 'e', 'enum', values=['a', 'a'])]), spec([fld(1, 'e', 'enum', values=['a\nb'])]), spec([fld(1, 'd', 'date', min='2024-02-30', max='2024-12-31')]),
             spec([fld(1, 'x', 'float', min=0, max=1, decimals=9)]), spec([fld(1, 'n', 'integer', min=0, max=10 ** 13, unique=False)]), spec([fld(1, 'a', 'city', nullable=True, nullProbability=2)]),
-            dict(version=1), spec(STD, fmt='xml'), spec(STD, csvopt=dict(nullValue='x', formulaGuard=True)), spec([fld(1, 'p', 'phone', phoneFormat='weird')]),
+            dict(version=1), spec(STD, fmt='yaml'), spec(STD, csvopt=dict(nullValue='x', formulaGuard=True)), spec([fld(1, 'p', 'phone', phoneFormat='weird')]),
             spec([fld(0, 'a', 'city')]), spec([fld(1, 'n', 'integer', min=True, max=5, unique=False)]),
         ]
         for b in bad:

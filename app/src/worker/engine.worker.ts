@@ -10,6 +10,7 @@ interface IPyProxy {
 }
 interface IPyRun {
   next(table: number, start: number, n: number): IPyProxy;
+  static_bytes(index: number): IPyProxy;
   table_info(): string;
   stats(): string;
   destroy(): void;
@@ -43,8 +44,10 @@ async function boot(baseUrl: string) {
       await pyodide.loadPackage(pkgs[i] as string);
     }
     step(5);
-    const src = await (await fetch(baseUrl + 'py/tdg_engine.py')).text();
-    pyodide.FS.writeFile('/home/pyodide/tdg_engine.py', src);
+    for (const file of ['tdg_engine.py', 'tdg_formats.py']) {
+      const src = await (await fetch(baseUrl + 'py/' + file)).text();
+      pyodide.FS.writeFile('/home/pyodide/' + file, src);
+    }
     pyodide.runPython("import sys\nif '/home/pyodide' not in sys.path: sys.path.insert(0, '/home/pyodide')");
     py = pyodide.pyimport('tdg_engine');
     py.configure(JSON.stringify(limits));
@@ -89,7 +92,7 @@ async function run(id: number, specObj: unknown, sinkReq: Extract<TToWorker, { t
   try {
     sink = await openSink(sinkReq);
     pyRun = py.Run(JSON.stringify(specObj));
-    const infos = JSON.parse(pyRun.table_info()) as { index: number; name: string; rows: number; file: string }[];
+    const infos = JSON.parse(pyRun.table_info()) as { index: number; name: string; rows: number; file: string; static: boolean }[];
     const totalRows = infos.reduce((a, t) => a + t.rows, 0);
     const multi = infos.length > 1;
     const activeSink = sink;
@@ -103,6 +106,11 @@ async function run(id: number, specObj: unknown, sinkReq: Extract<TToWorker, { t
     let lastPost = 0;
     for (const info of infos) {
       if (zip) await zip.startEntry(info.file);
+      if (info.static) {
+        const proxy = pyRun.static_bytes(info.index);
+        const buf = proxy.getBuffer('u8');
+        try { await zip?.write(buf.data); } finally { buf.release(); proxy.destroy(); }
+      }
       for (let start = 0; start < info.rows; start += chunkRows) {
         if (cancelId === id) {
           await sink.abort();

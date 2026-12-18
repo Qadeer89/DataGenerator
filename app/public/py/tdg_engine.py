@@ -234,8 +234,9 @@ def validate_spec(spec):
     if not isinstance(spec, dict) or spec.get("version") != 2:
         raise ValueError("unsupported spec version")
     _int(spec.get("seed"), 0, L["maxSeed"], "seed")
-    if spec.get("format") not in ("csv", "json"):
-        raise ValueError("format must be csv or json")
+    import tdg_formats as F
+    if spec.get("format") not in F.FORMATS:
+        raise ValueError("unsupported format")
     if spec.get("csv", {}).get("nullValue", "") not in ("", "NULL", "\\N"):
         raise ValueError("invalid csv nullValue")
     tables = spec.get("tables")
@@ -254,6 +255,10 @@ def validate_spec(spec):
     T = _tables(spec)
     for t in tables:
         _validate_table(spec, t, T)
+    if spec["format"] == "sql":
+        F.validate_sql_options(spec)
+    if spec["format"] == "parquet":
+        F.validate_parquet_options(spec)
     plan = Plan(spec)  # raises on cycles and when derived row counts break limits
     if sum(plan.rows.values()) > L["maxTotalRows"]:
         raise ValueError(f"total rows exceed {L['maxTotalRows']}")
@@ -867,7 +872,7 @@ def _bytes_of(arr):
     return b"" if data is None else data.to_pybytes()[int(offs[0]): int(offs[-1])]
 
 
-def csv_chunk(table, spec, t, first):
+def csv_chunk(table, spec, t, first, delimiter=","):
     opts = spec.get("csv", {})
     guard_all, null_value = opts.get("formulaGuard", True), opts.get("nullValue", "")
     fields = {f["name"]: f for f in t["fields"]}
@@ -881,7 +886,7 @@ def csv_chunk(table, spec, t, first):
             c = pc.fill_null(pc.cast(c, pa.string()), null_value)
         cols.append(c)
     sink = pa.BufferOutputStream()
-    pacsv.write_csv(pa.table(cols, names=table.schema.names), sink, pacsv.WriteOptions(include_header=first, quoting_style="needed"))
+    pacsv.write_csv(pa.table(cols, names=table.schema.names), sink, pacsv.WriteOptions(include_header=first, delimiter=delimiter, quoting_style="needed"))
     return sink.getvalue().to_pybytes()
 
 
@@ -911,36 +916,49 @@ def json_chunk(table, first, last):
 
 
 class Run:
-    """One export run over all tables, in dependency order. JS calls next(table_index, start, n) in order."""
+    """One export run over all files of the export, in dependency order. JS calls next(entry, start, n) in order.
+    An entry is a table file, or a small static file (the SQL drop script) that has no rows."""
 
     def __init__(self, spec_json):
+        import tdg_formats as F
         self.spec = validate_spec(json.loads(spec_json))
         self.plan = Plan(self.spec)
         self.ctx = Ctx(self.spec, self.plan)
         self.order = self.plan.order
-        n = len(self.order)
-        self.crc, self.bytes, self.rows, self.cur = [0] * n, [0] * n, [0] * n, 0
+        fmt, multi = self.spec["format"], len(self.order) > 1
+        names = [self.ctx.T[tid]["name"] for tid in self.order]
+        self.entries = []
+        if fmt == "sql" and multi and self.spec["sql"]["dropTables"]:
+            self.entries.append({"static": True, "file": "00_drop_tables.sql", "name": "drop_tables", "rows": 0, "data": F.drop_script(self.spec, names)})
+        for i, tid in enumerate(self.order):
+            t = self.ctx.T[tid]
+            pre = f"{i + 1:02d}_" if fmt == "sql" and multi else ""
+            self.entries.append({"static": False, "tid": tid, "file": f"{pre}{t['name']}.{F.EXT[fmt]}", "name": t["name"], "rows": self.plan.rows[tid], "w": F.make_writer(self.spec, t, self.plan)})
+        n = len(self.entries)
+        self.crc, self.bytes, self.done, self.cur = [0] * n, [0] * n, [0] * n, 0
 
     def table_info(self):
-        ext = self.spec["format"]
-        return json.dumps([{"index": i, "name": self.ctx.T[tid]["name"], "rows": self.plan.rows[tid], "file": f"{self.ctx.T[tid]['name']}.{ext}"} for i, tid in enumerate(self.order)])
+        return json.dumps([{"index": i, "name": e["name"], "rows": e["rows"], "file": e["file"], "static": e["static"]} for i, e in enumerate(self.entries)])
+
+    def static_bytes(self, i):
+        e = self.entries[i]
+        b = e["data"]
+        self.crc[i], self.bytes[i] = zlib.crc32(b), len(b)
+        return b
 
     def stats(self):
-        return json.dumps({"crc": self.crc, "bytes": self.bytes, "rows": self.rows})
+        return json.dumps({"crc": self.crc, "bytes": self.bytes, "rows": self.done})
 
     def next(self, ti, start, n):
-        tid = self.order[ti]
-        total = self.plan.rows[tid]
-        if ti != self.cur or start != self.rows[ti] or n < 1 or start + n > total:
+        e = self.entries[ti]
+        total = e["rows"]
+        if e["static"] or start != self.done[ti] or n < 1 or start + n > total or any(not x["static"] and self.done[j] < x["rows"] for j, x in enumerate(self.entries[:ti])):
             raise ValueError("chunks must be requested in order and stay inside the row count")
-        tbl = make_table(self.ctx, self.ctx.T[tid], start, n)
-        last = start + n == total
-        b = csv_chunk(tbl, self.spec, self.ctx.T[tid], start == 0) if self.spec["format"] == "csv" else json_chunk(tbl, start == 0, last)
+        tbl = make_table(self.ctx, self.ctx.T[e["tid"]], start, n)
+        b = e["w"].chunk(tbl, start == 0, start + n == total)
         self.crc[ti] = zlib.crc32(b, self.crc[ti])
         self.bytes[ti] += len(b)
-        self.rows[ti] += n
-        if last:
-            self.cur += 1
+        self.done[ti] += n
         return b
 
 

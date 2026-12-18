@@ -3,6 +3,7 @@ import { FIELD_TYPES, LIMITS, validateSpec, type TField, type TFieldType, type T
 import { DEFAULT_FIELDS, FIELD_META, defaultName, firstReferenceTarget, makeField, retype } from '../lib/field-meta';
 import { EngineClient, type IBootState } from '../lib/engine-client';
 import type { IFeatureReport, IRunResult, TSinkRequest } from '../lib/protocol';
+import { DIALECTS, DIALECT_INFO, FORMATS, FORMAT_IDS, PARQUET_CODECS, isTabular, type TDialect, type TFormatId, type TParquetCodec } from '../lib/formats';
 import { outputFile } from '../lib/output';
 import { shopExample } from '../lib/examples';
 import { exportSchema, importSchema } from '../lib/schema-file';
@@ -15,7 +16,6 @@ import { FieldCard } from './FieldCard';
 import { NumInput } from './NumInput';
 import { TableConfig } from './TableConfig';
 
-type TFormat = 'csv' | 'json';
 type TEngine = { state: 'loading'; boot: IBootState } | { state: 'ready'; version: string; streamId: string; bootMs: number } | { state: 'error'; message: string };
 type TRun =
   | { state: 'idle' }
@@ -36,7 +36,11 @@ export default function Generator() {
   const [nextFieldId, setNextFieldId] = useState(100);
   const [nextTableId, setNextTableId] = useState(2);
   const [seed, setSeed] = useState(20240601);
-  const [format, setFormat] = useState<TFormat>('csv');
+  const [format, setFormat] = useState<TFormatId>('csv');
+  const [dialect, setDialect] = useState<TDialect>('postgresql');
+  const [batchSize, setBatchSize] = useState(500);
+  const [dropTables, setDropTables] = useState(false);
+  const [codec, setCodec] = useState<TParquetCodec>('snappy');
   const [nullValue, setNullValue] = useState<'' | 'NULL' | '\\N'>('');
   const [formulaGuard, setFormulaGuard] = useState(true);
   const [storage, setStorage] = useState<'auto' | 'memory'>('auto');
@@ -53,7 +57,10 @@ export default function Generator() {
   const fileInput = useRef<HTMLInputElement | null>(null);
 
   const active = tables.find((t) => t.id === activeId) ?? (tables[0] as TTable);
-  const draft = useMemo(() => ({ version: 2 as const, seed, format, csv: { nullValue, formulaGuard }, tables }), [seed, format, nullValue, formulaGuard, tables]);
+  const draft = useMemo(
+    () => ({ version: 2 as const, seed, format, sql: { dialect, batchSize, dropTables }, parquet: { compression: codec }, csv: { nullValue, formulaGuard }, tables }),
+    [seed, format, dialect, batchSize, dropTables, codec, nullValue, formulaGuard, tables],
+  );
   const validation = useMemo(() => validateSpec(draft), [draft]);
   const kindFor = useCallback((table: TTable) => (f: TField) => kindOf(draft as unknown as TSpec, table, f), [draft]);
 
@@ -187,6 +194,10 @@ export default function Generator() {
     setTables(s.tables as TTable[]);
     setSeed(s.seed);
     setFormat(s.format);
+    setDialect(s.sql.dialect);
+    setBatchSize(s.sql.batchSize);
+    setDropTables(s.sql.dropTables);
+    setCodec(s.parquet.compression);
     setNullValue(s.csv.nullValue);
     setFormulaGuard(s.csv.formulaGuard);
     setActiveId((s.tables[0] as { id: number }).id);
@@ -220,7 +231,7 @@ export default function Generator() {
       try {
         const handle = await window.showSaveFilePicker!({
           suggestedName: fileName,
-          types: [{ description: out.zip ? 'ZIP archive' : spec.format === 'csv' ? 'CSV file' : 'JSON file', accept: { [out.mime]: [`.${out.ext}`] } }],
+          types: [{ description: out.zip ? 'ZIP archive' : FORMATS[spec.format].label, accept: { [out.mime]: [`.${out.ext}`] } }],
         });
         sink = { kind: 'fsa', handle };
       } catch (e) {
@@ -319,9 +330,8 @@ export default function Generator() {
           <div className="mt-3 grid grid-cols-2 gap-3">
             <div>
               <label className={LABEL} htmlFor="format">Format</label>
-              <select id="format" className={INPUT} value={format} onChange={(e) => setFormat(e.target.value as TFormat)}>
-                <option value="csv">CSV</option>
-                <option value="json">JSON (array of objects)</option>
+              <select id="format" className={INPUT} value={format} onChange={(e) => setFormat(e.target.value as TFormatId)}>
+                {FORMAT_IDS.map((f) => <option key={f} value={f}>{FORMATS[f].label}</option>)}
               </select>
             </div>
             <div>
@@ -331,7 +341,7 @@ export default function Generator() {
                 <button type="button" className={BTN} onClick={() => setSeed(crypto.getRandomValues(new Uint32Array(1))[0] as number)} aria-label="Pick a random seed">Random</button>
               </div>
             </div>
-            {format === 'csv' && (
+            {isTabular(format) && (
               <div>
                 <label className={LABEL} htmlFor="nullv">Empty values are written as</label>
                 <select id="nullv" className={INPUT} value={nullValue} onChange={(e) => setNullValue(e.target.value as '' | 'NULL' | '\\N')}>
@@ -342,7 +352,35 @@ export default function Generator() {
               </div>
             )}
           </div>
-          {format === 'csv' && (
+          {format === 'sql' && (
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <div>
+                <label className={LABEL} htmlFor="dialect">SQL dialect</label>
+                <select id="dialect" className={INPUT} value={dialect} onChange={(e) => setDialect(e.target.value as TDialect)}>
+                  {DIALECTS.map((d) => <option key={d} value={d}>{DIALECT_INFO[d].label}{DIALECT_INFO[d].level === 'L2' ? ' (syntax checked only)' : ''}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className={LABEL} htmlFor="batch">Rows per INSERT (1 to 1000)</label>
+                <NumInput id="batch" value={batchSize} integer min={1} max={1000} onCommit={setBatchSize} />
+              </div>
+              <label className="col-span-2 flex items-start gap-2 text-sm">
+                <input className="mt-1" type="checkbox" checked={dropTables} onChange={(e) => setDropTables(e.target.checked)} />
+                <span>Include DROP TABLE statements (off by default; they delete existing tables with the same names when you run the script).</span>
+              </label>
+              <p className="col-span-2 text-xs text-slate-600" data-testid="dialect-note">{DIALECT_INFO[dialect].verified}{tables.length > 1 ? ' Several tables: files are numbered, run them in order.' : ''}</p>
+            </div>
+          )}
+          {format === 'parquet' && (
+            <div className="mt-3 max-w-xs">
+              <label className={LABEL} htmlFor="codec">Compression</label>
+              <select id="codec" className={INPUT} value={codec} onChange={(e) => setCodec(e.target.value as TParquetCodec)}>
+                {PARQUET_CODECS.map((c) => <option key={c} value={c}>{c === 'none' ? 'none' : c}</option>)}
+              </select>
+            </div>
+          )}
+          <p className="mt-3 text-xs text-slate-600" data-testid="format-note">Checked: {FORMATS[format].verified}{FORMATS[format].note ? ' ' + FORMATS[format].note : ''}</p>
+          {isTabular(format) && (
             <label className="mt-3 flex items-start gap-2 text-sm">
               <input className="mt-1" type="checkbox" checked={formulaGuard} onChange={(e) => setFormulaGuard(e.target.checked)} />
               <span>Protect against spreadsheet formula injection (adds a <code>'</code> before text starting with = + - @). Turn off only if you control how the file is opened. International phone numbers start with + and are affected.</span>

@@ -1,4 +1,5 @@
 import { makeField } from './field-meta';
+import type { TFormatId } from './formats';
 import type { TField, TSpec, TTable } from './schema';
 
 const f = (type: Parameters<typeof makeField>[0], id: number, name: string, patch: Record<string, unknown> = {}) => ({ ...makeField(type, id, name), ...patch }) as TField;
@@ -25,4 +26,4 @@ export function shopExample(customers = 1000): { seed: number; tables: TTable[] 
   };
 }
 
-export const toSpec = (seed: number, format: 'csv' | 'json', tables: TTable[]): object => ({ version: 2, seed, format, csv: { nullValue: '', formulaGuard: true }, tables }) satisfies Partial<TSpec>;
+export const toSpec = (seed: number, format: TFormatId, tables: TTable[]): object => ({ version: 2, seed, format, sql: { dialect: 'sqlite', batchSize: 500, dropTables: false }, parquet: { compression: 'snappy' }, csv: { nullValue: '', formulaGuard: true }, tables }) satisfies Partial<TSpec>;

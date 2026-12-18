@@ -202,3 +202,30 @@ describe('sink choice', () => {
     expect(chooseSink({ ...base, preference: 'memory' })).toMatchObject({ ok: true, kind: 'blob' });
   });
 });
+
+describe('formats', () => {
+  const withFmt = (format: string, extra: Record<string, unknown> = {}) => one({ format, ...extra });
+  it('accepts every format and defaults the options', () => {
+    for (const f of ['csv', 'tsv', 'json', 'ndjson', 'xml', 'sql', 'parquet']) expect(validateSpec(withFmt(f)).ok, f).toBe(true);
+    const r = validateSpec(withFmt('sql'));
+    if (r.ok) expect(r.spec.sql).toEqual({ dialect: 'postgresql', batchSize: 500, dropTables: false });
+    expect(validateSpec(withFmt('yaml')).ok).toBe(false);
+  });
+  it('validates sql and parquet options', () => {
+    expect(validateSpec(withFmt('sql', { sql: { dialect: 'db2', batchSize: 5, dropTables: false } })).ok).toBe(false);
+    expect(validateSpec(withFmt('sql', { sql: { dialect: 'mysql', batchSize: 1001, dropTables: false } })).ok).toBe(false);
+    expect(validateSpec(withFmt('parquet', { parquet: { compression: 'lz4' } })).ok).toBe(false);
+  });
+  it('enforces identifier length of the chosen dialect', () => {
+    const long = [makeField('city', 1, 'a'.repeat(31))];
+    expect(validateSpec(one({ format: 'sql', sql: { dialect: 'oracle', batchSize: 10, dropTables: false } }, long)).ok).toBe(false);
+    expect(validateSpec(one({ format: 'sql', sql: { dialect: 'postgresql', batchSize: 10, dropTables: false } }, long)).ok).toBe(true);
+  });
+  it('names output files by format', () => {
+    const one1 = validateSpec(withFmt('parquet'));
+    const multi = validateSpec(toSpec(1, 'sql', shopExample(10).tables));
+    if (!one1.ok || !multi.ok) throw new Error('invalid');
+    expect(outputFile(one1.spec).fileName).toBe('customers.parquet');
+    expect(outputFile(multi.spec)).toMatchObject({ fileName: 'test-data-sql.zip', zip: true });
+  });
+});

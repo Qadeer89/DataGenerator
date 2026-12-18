@@ -25,7 +25,7 @@ export async function openGenerator(page: Page) {
   await expect(page.getByTestId('preview')).toBeVisible({ timeout: 30_000 });
 }
 
-export async function setRowsAndFormat(page: Page, rows: number, format: 'csv' | 'json') {
+export async function setRowsAndFormat(page: Page, rows: number, format: string) {
   await page.fill('#table-rows', String(rows));
   await page.selectOption('#format', format);
 }
@@ -63,4 +63,19 @@ export function verifyFk(zipPath: string): { ok: boolean; report: Record<string,
 
 export async function selectTable(page: Page, name: string) {
   await page.getByTestId(`tab-${name}`).click();
+}
+
+export function verifyFormat(kind: string, file: string, rows?: number, refFile?: string): { ok: boolean; report: Record<string, unknown> } {
+  try {
+    const out = execFileSync(PY, ['-I', 'tests/verify_formats.py', kind, file, rows === undefined ? '-' : String(rows), ...(refFile ? [refFile] : [])], { cwd: APP, maxBuffer: 1 << 26 }).toString().trim();
+    return { ok: true, report: JSON.parse(out.split('\n').pop() as string) };
+  } catch (e) {
+    const err = e as { stdout?: Buffer; stderr?: Buffer };
+    return { ok: false, report: { stdout: String(err.stdout ?? ''), stderr: String(err.stderr ?? '').slice(-400) } };
+  }
+}
+
+export async function chooseFormat(page: Page, format: string, extra: Record<string, string> = {}) {
+  await page.selectOption('#format', format);
+  for (const [sel, val] of Object.entries(extra)) await page.selectOption(sel, val);
 }

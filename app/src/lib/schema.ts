@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import limits from './limits.json' with { type: 'json' };
 import { isRealDate, isRealDatetime } from './dates';
+import { DIALECTS, FORMAT_IDS, PARQUET_CODECS, type TFormatId } from './formats';
 import { checkSpec, estimateRows } from './schema-checks';
 
 export { isRealDate, isRealDatetime };
@@ -103,10 +104,19 @@ export const CsvOptionsSchema = z.object({
   formulaGuard: z.boolean().default(true),
 }).strict();
 
+export const SqlOptionsSchema = z.object({
+  dialect: z.enum(DIALECTS),
+  batchSize: z.number().int().min(1).max(1000),
+  dropTables: z.boolean(),
+}).strict();
+export const ParquetOptionsSchema = z.object({ compression: z.enum(PARQUET_CODECS) }).strict();
+
 export const SpecSchema = z.object({
   version: z.literal(2),
   seed: z.number().int().min(0).max(limits.maxSeed),
-  format: z.enum(['csv', 'json']),
+  format: z.enum(FORMAT_IDS),
+  sql: SqlOptionsSchema.default({ dialect: 'postgresql', batchSize: 500, dropTables: false }),
+  parquet: ParquetOptionsSchema.default({ compression: 'snappy' }),
   csv: CsvOptionsSchema.default({ nullValue: '', formulaGuard: true }),
   tables: z.array(TableSchema).min(1).max(limits.maxTables),
 }).strict().superRefine((spec, ctx) => checkSpec(spec as TSpec, (path, message) => ctx.addIssue({ code: 'custom', path, message })));
@@ -119,16 +129,17 @@ const TYPICAL_BYTES: Record<TFieldType, number> = {
 };
 
 /** Rough output size of one table in bytes, for preflight checks only (never presented as exact). */
-export function estimateRowBytes(fields: readonly TField[], format: 'csv' | 'json'): number {
+export function estimateRowBytes(fields: readonly TField[], format: TFormatId): number {
   let total = 1;
   for (const fl of fields) {
     let v = TYPICAL_BYTES[fl.type];
     if (fl.type === 'enum') v = Math.max(...fl.values.map((x) => x.length), 1);
     if (fl.type === 'pattern') v = Math.min(60, Math.max(8, fl.pattern.length + 4));
     if (fl.type === 'sentence') v = Math.round(((fl.minWords + fl.maxWords) / 2) * 7);
-    total += v + 1 + (format === 'json' ? fl.name.length + 6 : 0);
+    const named = format === 'json' || format === 'ndjson' ? fl.name.length + 6 : format === 'xml' ? fl.name.length * 2 + 9 : format === 'sql' ? 4 : 0;
+    total += (format === 'parquet' ? Math.ceil(v * 0.5) : v) + 1 + named;
   }
-  return Math.ceil(total * 1.25) + (format === 'json' ? 4 : 0);
+  return Math.ceil(total * 1.25) + (format === 'json' || format === 'xml' ? 4 : 0) + (format === 'sql' ? 8 : 0);
 }
 
 export function estimateOutputBytes(spec: TSpec, rowsByTable: ReadonlyMap<number, number> = estimateRows(spec)): number {

@@ -1,4 +1,5 @@
 import limits from './limits.json' with { type: 'json' };
+import { DIALECT_INFO } from './formats';
 import { parsePattern } from './pattern';
 import type { TField, TSpec, TTable } from './schema';
 import { isRealDate, isRealDatetime } from './dates';
@@ -103,6 +104,13 @@ export function checkSpec(spec: TSpec, add: TAdd): void {
     tNames.add(t.name.toLowerCase());
   });
   spec.tables.forEach((t, ti) => checkTable(spec, t, ['tables', ti], add));
+  if (spec.format === 'sql') {
+    const lim = DIALECT_INFO[spec.sql.dialect].maxIdent;
+    spec.tables.forEach((t, ti) => {
+      if (t.name.length > lim) add(['tables', ti, 'name'], `${DIALECT_INFO[spec.sql.dialect].label} allows names up to ${lim} characters`);
+      t.fields.forEach((f, fi) => { if (f.name.length > lim) add(['tables', ti, 'fields', fi, 'name'], `${DIALECT_INFO[spec.sql.dialect].label} allows names up to ${lim} characters`); });
+    });
+  }
   if (!tableOrder(spec)) add(['tables'], 'Tables reference each other in a cycle');
   const rows = estimateRows(spec);
   const total = [...rows.values()].reduce((a, b) => a + b, 0);
