@@ -3,7 +3,7 @@ import { DEFAULT_FIELDS } from '../../src/lib/field-meta';
 import { crc32, generate, nativeReference, openGenerator, setRowsAndFormat, watch } from './helpers';
 
 const specFor = (rows: number, format: 'csv' | 'json', fields: unknown[] = DEFAULT_FIELDS) => ({
-  version: 1, seed: 20240601, rows, format, csv: { nullValue: '', formulaGuard: true }, table: { name: 'customers', fields },
+  version: 2, seed: 20240601, format, csv: { nullValue: '', formulaGuard: true }, tables: [{ id: 1, name: 'customers', rows, fields }],
 });
 // The exit criterion needs the default OPFS path, so remove the picker the way Firefox and Safari lack it.
 const withoutPicker = async (page: Page) => page.addInitScript(() => { delete (window as { showSaveFilePicker?: unknown }).showSaveFilePicker; });
@@ -106,16 +106,16 @@ test.describe('safety behaviour', () => {
 
   test('row limit and unique range are enforced in the UI', async ({ page }) => {
     await openGenerator(page);
-    await page.fill('#rows', '5000000');
+    await page.fill('#table-rows', '5000000');
     await expect(page.getByTestId('generate')).toBeDisabled();
-    await expect(page.getByRole('alert').first()).toContainText('rows');
-    await page.fill('#rows', '1000');
+    await expect(page.getByRole('alert').first()).toContainText('1000000');
+    await page.fill('#table-rows', '1000');
     await page.selectOption('#add-type', 'integer');
     await page.getByRole('button', { name: 'Add field' }).click();
-    await page.locator('#f9-max').fill('10');
+    await page.locator('#f100-max').fill('10');
     await page.getByLabel('Unique values').last().check();
     await expect(page.getByTestId('generate')).toBeDisabled();
-    await expect(page.getByRole('alert').last()).toContainText('Unique needs');
+    await expect(page.getByRole('alert').last()).toContainText('unique rows');
   });
 
   test('cancel stops the run and leaves no staging file', async ({ page }) => {

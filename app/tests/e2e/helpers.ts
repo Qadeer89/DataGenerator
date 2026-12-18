@@ -26,7 +26,7 @@ export async function openGenerator(page: Page) {
 }
 
 export async function setRowsAndFormat(page: Page, rows: number, format: 'csv' | 'json') {
-  await page.fill('#rows', String(rows));
+  await page.fill('#table-rows', String(rows));
   await page.selectOption('#format', format);
 }
 
@@ -40,11 +40,27 @@ export async function generate(page: Page): Promise<{ download: Download; file: 
 
 export const crc32 = (b: Buffer) => zlib.crc32(b);
 
-/** Native CPython reference of the same spec (same module as in the browser). */
-export function nativeReference(spec: object): { crc32: number; bytes: number; sha256: string } {
+export interface INativeTable { name: string; file: string; rows: number; crc32: number; bytes: number }
+
+/** Native CPython reference of the same spec (same module as in the browser). Writes table files to outDir when given. */
+export function nativeReference(spec: object, outDir?: string): { crc32: number; bytes: number; tables: INativeTable[] } {
   const f = path.join(os.tmpdir(), `tdg-spec-${process.pid}-${Date.now()}.json`);
   fs.writeFileSync(f, JSON.stringify(spec));
   try {
-    return JSON.parse(execFileSync(PY, ['-I', 'tests/py/emit.py', f], { cwd: APP, maxBuffer: 1 << 26 }).toString().trim().split('\n').pop() as string);
+    return JSON.parse(execFileSync(PY, ['-I', 'tests/py/emit.py', f, ...(outDir ? [outDir] : [])], { cwd: APP, maxBuffer: 1 << 26 }).toString().trim().split('\n').pop() as string);
   } finally { fs.rmSync(f, { force: true }); }
+}
+
+export function verifyFk(zipPath: string): { ok: boolean; report: Record<string, unknown> } {
+  try {
+    const out = execFileSync(PY, ['-I', 'tests/verify_fk.py', zipPath], { cwd: APP, maxBuffer: 1 << 26 }).toString().trim();
+    return { ok: true, report: JSON.parse(out.split('\n').pop() as string) };
+  } catch (e) {
+    const err = e as { stdout?: Buffer };
+    return { ok: false, report: JSON.parse(String(err.stdout ?? '{}').trim().split('\n').pop() || '{}') };
+  }
+}
+
+export async function selectTable(page: Page, name: string) {
+  await page.getByTestId(`tab-${name}`).click();
 }

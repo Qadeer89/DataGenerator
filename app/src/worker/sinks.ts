@@ -1,4 +1,4 @@
-import limits from '../lib/limits.json';
+import limits from '../lib/limits.json' with { type: 'json' };
 import type { TSinkRequest, TSinkKind } from '../lib/protocol';
 
 export interface ISink {

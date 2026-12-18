@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import limits from './limits.json';
+import limits from './limits.json' with { type: 'json' };
 import { isRealDate, isRealDatetime } from './dates';
 import { checkSpec, estimateRows } from './schema-checks';
 

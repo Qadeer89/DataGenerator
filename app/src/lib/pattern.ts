@@ -1,4 +1,4 @@
-import limits from './limits.json';
+import limits from './limits.json' with { type: 'json' };
 
 export type TPatternItem =
   | { kind: 'lit'; text: string }

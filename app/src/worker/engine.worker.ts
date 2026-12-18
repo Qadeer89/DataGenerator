@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import limits from '../lib/limits.json';
+import limits from '../lib/limits.json' with { type: 'json' };
 import type { TFromWorker, TToWorker, IFeatureReport } from '../lib/protocol';
 import { ZipWriter } from '../lib/zip';
 import { openSink, type ISink } from './sinks';

@@ -1,4 +1,4 @@
-import limits from './limits.json';
+import limits from './limits.json' with { type: 'json' };
 import { migrateSpec } from './migrate';
 import { validateSpec, type TSpec } from './schema';
 

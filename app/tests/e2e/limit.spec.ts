@@ -13,7 +13,7 @@ for (const format of ['csv', 'json'] as const) {
     const { file } = await generate(page);
     const done = await page.getByTestId('run-done').innerText();
     test.info().annotations.push({ type: 'result', description: done.replace(/\s+/g, ' ') });
-    const ref = nativeReference({ version: 1, seed: 20240601, rows: 1_000_000, format, csv: { nullValue: '', formulaGuard: true }, table: { name: 'customers', fields: DEFAULT_FIELDS } });
+    const ref = nativeReference({ version: 2, seed: 20240601, format, csv: { nullValue: '', formulaGuard: true }, tables: [{ id: 1, name: 'customers', rows: 1_000_000, fields: DEFAULT_FIELDS }] });
     expect(file.length).toBe(ref.bytes);
     expect(crc32(file)).toBe(ref.crc32);
     if (format === 'csv') expect(file.toString('utf8').split('\n').length).toBe(1_000_002);

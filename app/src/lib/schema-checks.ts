@@ -1,4 +1,4 @@
-import limits from './limits.json';
+import limits from './limits.json' with { type: 'json' };
 import { parsePattern } from './pattern';
 import type { TField, TSpec, TTable } from './schema';
 import { isRealDate, isRealDatetime } from './dates';

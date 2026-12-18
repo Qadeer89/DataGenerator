@@ -1,4 +1,4 @@
-import limits from './limits.json';
+import limits from './limits.json' with { type: 'json' };
 
 export type TSinkChoice =
   | { ok: true; kind: 'fsa' | 'opfs' | 'blob'; notes: string[] }
