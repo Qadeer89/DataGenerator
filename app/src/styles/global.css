@@ -29,6 +29,5 @@ body { @apply bg-slate-50 text-slate-900 antialiased; font-family: system-ui, -a
 .prose table { @apply block overflow-x-auto text-sm; border-collapse: collapse; }
 .prose th, .prose td { @apply border border-slate-300 px-2 py-1 text-left align-top; }
 .ad-box { @apply mt-10 max-w-3xl border-y border-slate-200 py-3; min-height: 120px; }
-ins.adsbygoogle { display: block; }
 header nav a, footer nav a, header > div > a { text-decoration: none; }
 header nav a:hover, footer nav a:hover { text-decoration: underline; }

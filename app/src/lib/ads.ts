@@ -21,6 +21,7 @@ async function load(client: string, slot: string) {
   for (const box of document.querySelectorAll<HTMLElement>('[data-ad-box]')) {
     const ins = document.createElement('ins');
     ins.className = 'adsbygoogle';
+    ins.style.display = 'block';
     ins.dataset.adClient = client;
     if (slot) ins.dataset.adSlot = slot;
     ins.dataset.adFormat = 'auto';

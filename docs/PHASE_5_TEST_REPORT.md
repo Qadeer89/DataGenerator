@@ -30,3 +30,6 @@ An earlier combined run was cut off by its time limit and showed load related fa
 
 ## Not tested
 `nginx -t` and a real deployment, Safari, iOS, Android, low memory devices, a truly hung worker, Google's consent message with a real account.
+
+## Re-run on 2026-12-19
+After removing the ad loader from ad-free builds (the release gate had rejected it as unused output in `dist/`): Chrome 55 passed; Firefox 52 passed, 2 skipped, 1 failed while closing the browser (headless graphics error, context close hung), then passed 2 of 2 alone. Unit 54, type check, lint and deploy rehearsal passed.
