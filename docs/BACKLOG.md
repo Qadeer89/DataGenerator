@@ -16,5 +16,6 @@
 - Brand colours and logo, if TetraTrack already has them (a teal scale is used now).
 
 ## Later
+- Local builds copy `app/public/py/__pycache__` into `dist/` after Python tests have run. A fresh clone (the VPS build) is not affected. Make the release step exclude it.
 - Lengthen the shorter guides before an AdSense application.
 - Serve ad pages from a separate origin, so third party scripts can never reach the generator's storage.
