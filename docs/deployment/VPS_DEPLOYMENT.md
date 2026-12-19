@@ -38,8 +38,22 @@ export DEPLOY_ROOT=/var/www/tetratrack-data-generator
 ~/tdg-deploy/deploy.sh --init
 ```
 
-## D. Repository on the server (not needed)
-The server never builds and needs no Node. If you prefer git over `scp` for the scripts: `git clone https://github.com/Qadeer89/DataGenerator.git ~/tdg-repo` (SAFE PREPARATION) and use `~/tdg-repo/deploy`.
+## D. Build on the server with git (alternative to copying from a PC)
+The repository lives in its own folder (`~/tdg-repo`), never inside the deploy directory. Building needs Node 24. Do not upgrade the system Node, other apps use it: unpack a private copy and put it on PATH for this shell only. No sudo in this section. **SAFE PREPARATION**
+```bash
+uname -m    # x86_64 expected
+mkdir -p ~/tdg-node/node && cd ~/tdg-node
+B=https://nodejs.org/dist/latest-v24.x
+curl -fsSLO $B/SHASUMS256.txt
+F=$(grep -o 'node-v24[0-9.]*-linux-x64.tar.xz' SHASUMS256.txt)
+curl -fsSLO $B/$F && sha256sum -c --ignore-missing SHASUMS256.txt && tar -xJf $F -C node --strip-components=1
+export PATH=~/tdg-node/node/bin:$PATH
+git clone https://github.com/Qadeer89/DataGenerator.git ~/tdg-repo
+cd ~/tdg-repo/app && npm ci && npm run vendor
+CONTACT_EMAIL='<email>' LOG_RETENTION='<period>' npm run release
+```
+The archive appears in `~/tdg-repo/app/release/`. Publish it as in section E, using that path and `~/tdg-repo/deploy/deploy.sh`.
+For later updates: `export PATH=~/tdg-node/node/bin:$PATH; cd ~/tdg-repo && git pull --ff-only && cd app && npm ci && npm run vendor`, then `npm run release` with the same two values.
 
 ## E. Deliver and publish the build
 On your PC, after `npm run release` (RELEASE_PROCESS.md), from `app`:
