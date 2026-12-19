@@ -194,3 +194,9 @@ test-data-generator/
 - Sinks: OPFS via `createSyncAccessHandle` in the worker with Web Locks (`tdg-run-<runId>`) for orphan cleanup; Chromium picker as a preferred sink; Blob fallback capped (proposal 256 MB). Private windows on Chrome make OPFS RAM backed. WebKit OPFS writes failed in the test build (UNVERIFIED on Safari).
 - CSP: `script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self'`, delivered on the HTML and on the worker/wasm responses. No `unsafe-eval`, no COOP/COEP.
 - Parquet is written in Pyodide through a file-like object into the sink with 50k row groups. Avro is produced in JS (avsc bundle). XLSX is limited by speed and memory.
+
+## 15. Production delivery (as built in Phase 5)
+
+Supersedes section 11 where they differ. Local build, then a release archive with checksums, copied to the VPS; releases live in `releases/<timestamp>-<commit>` behind a `current` symlink; nginx serves them directly. No Node, Python, PM2 process or database on the server. gzip is used (Brotli optional); there is no service worker and no precompression.
+Engine libraries: NumPy and PyArrow. pandas is vendored and loaded by the worker (PyArrow tooling), though the engine does not import it. Faker is not used in the browser; names come from built-in lists.
+See deployment/VPS_DEPLOYMENT.md.

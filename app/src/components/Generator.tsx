@@ -279,7 +279,7 @@ export default function Generator() {
   const estRows = validation.ok ? validation.estimatedRows : null;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <section aria-labelledby="schema-h">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -299,7 +299,7 @@ export default function Generator() {
         <div role="tablist" aria-label="Tables" className="mb-3 flex flex-wrap items-center gap-1">
           {tables.map((t) => (
             <button key={t.id} type="button" role="tab" aria-selected={t.id === active.id} data-testid={`tab-${t.name}`}
-              className={`rounded-md border px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-300 ${t.id === active.id ? 'border-indigo-600 bg-indigo-50 text-indigo-900' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}
+              className={`rounded-md border px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-300 ${t.id === active.id ? 'border-brand-600 bg-brand-50 text-brand-900' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}
               onClick={() => setActiveId(t.id)}>
               {t.name}{errs.tableMap.has(t.id) || t.fields.some((f) => errs.fieldMap.has(`${t.id}:${f.id}`)) ? ' (!)' : ''}
             </button>
@@ -412,7 +412,7 @@ export default function Generator() {
           {engine.state === 'loading' && (
             <div className="mt-2" role="status" aria-live="polite">
               <p className="text-sm text-slate-700" data-testid="engine-status">Loading the generator in your browser: {engine.boot.label} ({engine.boot.step + 1} of {engine.boot.total}). First visit downloads about 26 MB, later visits use your browser cache.</p>
-              <div className="mt-2 h-2 overflow-hidden rounded bg-slate-200"><div className="h-full bg-indigo-600 transition-all" style={{ width: `${((engine.boot.step + 1) / engine.boot.total) * 100}%` }} /></div>
+              <div className="mt-2 h-2 overflow-hidden rounded bg-slate-200"><div className="h-full bg-brand-600 transition-all" style={{ width: `${((engine.boot.step + 1) / engine.boot.total) * 100}%` }} /></div>
             </div>
           )}
           {engine.state === 'error' && <p className={ERR} role="alert" data-testid="engine-error">The generator could not start: {engine.message}</p>}
@@ -427,7 +427,7 @@ export default function Generator() {
             {run.state === 'running' && (
               <div>
                 <div className="h-2 overflow-hidden rounded bg-slate-200" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPct} aria-label="Generation progress">
-                  <div className="h-full bg-indigo-600" style={{ width: `${progressPct}%` }} />
+                  <div className="h-full bg-brand-600" style={{ width: `${progressPct}%` }} />
                 </div>
                 <p className="mt-1 text-slate-700">{fmtInt(run.rows)} of {fmtInt(run.total)} rows ({progressPct}%){rate ? `, about ${fmtInt(rate)} rows/s` : ''}</p>
               </div>

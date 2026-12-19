@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+---
+<Base title="About | TetraTrack" description="Why this test data generator exists, how it is built and tested, and what it deliberately does not do.">
+  <article class="prose">
+    <h1>About this site</h1>
+    <p>Testers and developers need data that looks plausible, holds its relations together and can be recreated next week. Copying production data is risky, and many online generators ask you to send your schema and data to their server. This tool does the work on your own device instead.</p>
+    <h2>Who runs it</h2>
+    <p>{SITE.operator ? `The site is run by ${SITE.operator}.` : 'The operator name has not been published yet.'} <a href="/contact/">Contact</a>.</p>
+    <h2>How it is built</h2>
+    <p>Static pages, and a Python engine (NumPy and Apache Arrow) that runs in your browser through Pyodide. All runtime files are served from this site at pinned versions.</p>
+    <h2>How it is checked</h2>
+    <p>Automated tests compare browser output with the same engine run natively, check foreign keys with separate scripts and read many formats back with independent libraries. The <a href="/formats/">formats page</a> says which formats have only been parsed.</p>
+    <h2>What it does not do</h2>
+    <p>It does not produce statistically realistic copies of your own data, it does not connect to your database, and it has not yet been tested on Safari or on phones.</p>
+    <h2>Money</h2>
+    <p>The tool is free. Guide pages may carry advertising to cover costs. The generator page never does.</p>
+  </article>
+</Base>

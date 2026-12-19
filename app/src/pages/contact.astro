@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+---
+<Base title="Contact | TetraTrack" description="How to report a bug, a wrong claim in a guide, or a privacy question.">
+  <article class="prose">
+    <h1>Contact</h1>
+    {SITE.contactEmail ? <p>Email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p> : <p><strong>Draft:</strong> the contact address has not been published yet.</p>}
+    <h2>Useful details for a bug report</h2>
+    <ul>
+      <li>Browser name and version, and operating system.</li>
+      <li>The format, row count and seed.</li>
+      <li>The saved schema file, if it holds nothing confidential. It contains your settings, including any list values you typed, but no generated rows.</li>
+      <li>What you expected and what happened.</li>
+    </ul>
+    <p>Please do not send real personal data.</p>
+  </article>
+</Base>

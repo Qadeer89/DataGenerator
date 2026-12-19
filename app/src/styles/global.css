@@ -1,7 +1,34 @@
 @import 'tailwindcss';
 
+/* TetraTrack brand scale and base interaction states */
+@theme {
+  --color-brand-50: #eefaf8;
+  --color-brand-100: #d5f2ed;
+  --color-brand-300: #6fc7ba;
+  --color-brand-600: #0f766e;
+  --color-brand-700: #115e59;
+  --color-brand-900: #134e4a;
+}
+:focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: 2px; }
+
 :root { color-scheme: light; }
 body { @apply bg-slate-50 text-slate-900 antialiased; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
-a { @apply text-indigo-700 underline underline-offset-2 hover:text-indigo-900; }
-:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
-code { @apply rounded bg-slate-100 px-1 text-[0.85em]; }
+@layer base { a { @apply text-brand-700 underline underline-offset-2 hover:text-brand-900; } }
+@layer base { code { @apply rounded bg-slate-100 px-1 text-[0.85em]; } }
+
+/* Long form text (guides and legal pages) */
+.prose { @apply max-w-3xl leading-relaxed; overflow-wrap: break-word; }
+.prose h1 { @apply text-2xl font-bold tracking-tight; }
+.prose h2 { @apply mt-8 mb-2 text-lg font-semibold; }
+.prose h3 { @apply mt-5 mb-1 font-semibold; }
+.prose p, .prose ul, .prose ol, .prose pre, .prose table { @apply my-3; }
+.prose ul { @apply list-disc pl-5; }
+.prose ol { @apply list-decimal pl-5; }
+.prose pre { @apply overflow-x-auto rounded-md border border-slate-200 bg-white p-3 text-sm; }
+.prose pre code { @apply bg-transparent p-0; }
+.prose table { @apply block overflow-x-auto text-sm; border-collapse: collapse; }
+.prose th, .prose td { @apply border border-slate-300 px-2 py-1 text-left align-top; }
+.ad-box { @apply mt-10 max-w-3xl border-y border-slate-200 py-3; min-height: 120px; }
+ins.adsbygoogle { display: block; }
+header nav a, footer nav a, header > div > a { text-decoration: none; }
+header nav a:hover, footer nav a:hover { text-decoration: underline; }

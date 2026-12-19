@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { IS_DRAFT, SITE } from '../site.config';
+const ads = SITE.adsenseClient !== '';
+---
+<Base title="Privacy Policy | TetraTrack" description="What this site processes and stores: generation on your device, server logs, browser storage, and advertising cookies on guide pages.">
+  <article class="prose">
+    <h1>Privacy Policy</h1>
+    <p>Last updated {SITE.updated}.</p>
+    {IS_DRAFT && <p><strong>Draft.</strong> Operator name, contact address or log retention period is still missing.</p>}
+    <p>Operator: {SITE.operator || 'not yet published'}. Contact: {SITE.contactEmail || 'not yet published'}.</p>
+    <h2>Your schemas and generated data</h2>
+    <p>Generation runs in your browser. Field names, values, schema files and generated rows are not sent to us. We run no analytics and no remote error reporting.</p>
+    <h2>Server logs</h2>
+    <p>Like any web server, ours receives your IP address, browser identification, the address requested and the time. These logs are used to run and protect the site. Retention: {SITE.logRetention || 'not yet decided'}.</p>
+    <h2>Storage in your browser</h2>
+    <ul>
+      <li>Large exports may be written to the browser's private file storage and removed after the download. A leftover from a closed tab is removed on your next visit to the generator.</li>
+      <li>If advertising is offered, your accept or reject choice is kept in local storage under <code>tdg-ad-consent</code>.</li>
+    </ul>
+    <h2>Advertising</h2>
+    {ads ? (
+      <Fragment>
+        <p>Guide pages may show ads from Google AdSense. The generator page and the other pages do not. Third party vendors, including Google, use cookies to serve ads based on your visits to this and other websites. Google's advertising cookies enable it and its partners to serve ads based on those visits.</p>
+        <p>You can turn off personalised advertising in <a href="https://adssettings.google.com/">Google Ads Settings</a>, or opt out of some vendors at <a href="https://www.aboutads.info/">aboutads.info</a>. See <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>. You can change your choice on any guide page with the Ad choices link or the consent message.</p>
+      </Fragment>
+    ) : (
+      <p>This site currently loads no advertising code and sets no advertising cookies. If advertising is added, it will appear only on guide pages, after this policy has been updated.</p>
+    )}
+    <h2>Your rights</h2>
+    <p>Depending on where you live (for example the EEA, the United Kingdom, Switzerland or some US states) you may ask for access to or deletion of personal data about you, object to processing, and complain to a data protection authority. The only personal data we hold ourselves is in server logs. Use the contact address above.</p>
+    <h2>Children</h2>
+    <p>The site is a tool for software professionals and is not directed at children.</p>
+    <h2>Changes</h2>
+    <p>Changes are published on this page with a new date. See also <a href="/privacy/">how to check the privacy claim yourself</a>.</p>
+  </article>
+</Base>

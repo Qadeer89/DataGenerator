@@ -1,7 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "src/**/*", "tests/**/*", "scripts/**/*.mjs"],
-  "exclude": ["dist", "public/runtime"],
+  "exclude": ["dist", "dist-ads", "public/runtime"],
   "compilerOptions": {
     "jsx": "react-jsx",
     "types": ["node"],

@@ -1,11 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: SITE.name, url: new URL('/generator/', Astro.site).href, applicationCategory: 'DeveloperApplication', operatingSystem: 'Any modern browser', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }];
 ---
-<Base title="Generator | Test Data Generator" description="Build a table of fake test data and download it as CSV or JSON. Runs entirely in your browser.">
-  <h1 class="mb-6 text-2xl font-bold tracking-tight">Test data generator</h1>
-  <noscript><p class="rounded border border-amber-300 bg-amber-50 p-3 text-sm">This tool needs JavaScript and WebAssembly because the data is created in your browser.</p></noscript>
+<Base title="Generator: build and download test data | TetraTrack" description="Build related tables of fake test data and download CSV, JSON, SQL, Parquet, Excel, Avro and more. Runs entirely in your browser, with no upload." jsonLd={jsonLd}>
+  <h1 class="text-2xl font-bold tracking-tight">Test data generator</h1>
+  <p class="mt-1 mb-6 text-sm text-slate-600">Your test data is generated and processed locally in your browser. It is not uploaded to our servers.</p>
+  <noscript><p class="rounded border border-amber-300 bg-amber-50 p-3 text-sm">This tool needs JavaScript and WebAssembly because the data is created in your browser. The <a href="/guides/">guides</a> work without them.</p></noscript>
   <div id="generator-root"><p class="text-sm text-slate-600">Loading the generator...</p></div>
-  <!-- Mounted by a bundled external module (not Astro's inline island script) so the page works under a strict CSP without 'unsafe-inline'. -->
+  <section class="prose mt-10" aria-labelledby="how">
+    <h2 id="how">How to use the generator</h2>
+    <ol>
+      <li>Add fields and choose a type for each. Add more tables if your data is related.</li>
+      <li>Set the number of rows, the format and the seed.</li>
+      <li>Check the preview, then press Generate and download.</li>
+    </ol>
+    <p>The first visit downloads the Python runtime (about 26 MB). Limits: 1,000,000 rows per table, 3,000,000 per export, 10 tables, 50 fields per table. New here? Read <a href="/guides/getting-started/">Getting started</a>.</p>
+  </section>
+  <!-- Mounted by a bundled external module so the page works under a strict CSP without 'unsafe-inline'. -->
   <script>
     import '../components/mount-generator';
   </script>

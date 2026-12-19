@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import { GUIDES } from '../../lib/guides';
+const categories = [...new Set(GUIDES.map((g) => g.category))];
+---
+<Base title="Test data guides | TetraTrack" description="Practical guides to building test data: relations, seeds, CSV and SQL pitfalls, file formats, safe fake personal data and privacy checks.">
+  <h1 class="text-2xl font-bold tracking-tight">Guides</h1>
+  <p class="mt-2 max-w-3xl text-slate-700">Each guide solves one practical problem. Sample output shown in them was produced by the generator itself.</p>
+  {categories.map((c) => (
+    <section class="mt-8 max-w-3xl">
+      <h2 class="text-lg font-semibold">{c}</h2>
+      <ul class="mt-2 space-y-3">{GUIDES.filter((g) => g.category === c).map((g) => (<li><a href={g.url}>{g.title}</a><p class="text-sm text-slate-600">{g.description}</p></li>))}</ul>
+    </section>
+  ))}
+</Base>

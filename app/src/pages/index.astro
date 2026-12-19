@@ -1,16 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
-const base = import.meta.env.BASE_URL;
+import { GUIDES } from '../lib/guides';
+import { SITE } from '../site.config';
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: new URL('/', Astro.site).href }];
 ---
-<Base title="Test Data Generator: realistic fake data in your browser" description="Generate realistic test data as CSV or JSON. Everything is created inside your browser, nothing is uploaded.">
+<Base title="Free Online Test Data Generator | TetraTrack" description="Create repeatable test data with related tables and export CSV, JSON, SQL, Parquet, Excel and more. It is generated on your device and never uploaded." jsonLd={jsonLd}>
   <section class="max-w-3xl">
-    <h1 class="text-3xl font-bold tracking-tight">Realistic test data, created inside your browser</h1>
-    <p class="mt-4 text-lg text-slate-700">Describe a table, pick a format, download the file. The data is generated on your device by a Python engine running in a web worker. It is never uploaded to our server or to any third party.</p>
-    <p class="mt-6"><a href={`${base}generator/`} class="inline-block rounded-md bg-indigo-600 px-5 py-2.5 font-semibold text-white no-underline hover:bg-indigo-700 hover:text-white">Open the generator</a></p>
+    <h1 class="text-3xl font-bold tracking-tight">Free online test data generator: generate large synthetic datasets locally</h1>
+    <p class="mt-4 text-lg text-slate-700">Describe your tables, pick a format, download the file. A Python engine running in a web worker on your device creates the rows. </p>
+    <p class="mt-2 font-medium text-slate-900">Your test data is generated and processed locally in your browser. It is not uploaded to our servers.</p>
+    <p class="mt-6"><a href="/generator/" class="inline-block rounded-md bg-brand-600 px-5 py-2.5 font-semibold text-white no-underline hover:bg-brand-700 hover:text-white">Open the generator</a></p>
   </section>
   <section class="mt-12 grid gap-6 md:grid-cols-3" aria-label="What you get">
-    <div><h2 class="font-semibold">Private by design</h2><p class="mt-1 text-sm text-slate-700">The page loads its tools from this site only and a strict content security policy blocks requests to other sites while you generate.</p></div>
-    <div><h2 class="font-semibold">Repeatable</h2><p class="mt-1 text-sm text-slate-700">The same seed and settings give byte-identical files, whatever the browser. Share a seed with your team and everyone gets the same data.</p></div>
-    <div><h2 class="font-semibold">Honest limits</h2><p class="mt-1 text-sm text-slate-700">Up to 1,000,000 rows and about 1 GB per file in this early version. Large files stream to disk or browser storage instead of filling memory.</p></div>
+    <div><h2 class="font-semibold">Related tables</h2><p class="mt-1 text-sm text-slate-700">Foreign keys always point at rows that exist, and child rows can copy values from their parent. <a href="/guides/relational-test-data/">How relations work</a></p></div>
+    <div><h2 class="font-semibold">Repeatable</h2><p class="mt-1 text-sm text-slate-700">The same seed and settings give the same data, so a bug found with a file can be reproduced. <a href="/guides/reproducible-data-with-seeds/">About seeds</a></p></div>
+    <div><h2 class="font-semibold">Clear limits</h2><p class="mt-1 text-sm text-slate-700">Up to 1,000,000 rows per table and 3,000,000 per export. Each format says <a href="/formats/">how far it has been verified</a>.</p></div>
+  </section>
+  <section class="mt-12" aria-labelledby="start">
+    <h2 id="start" class="text-lg font-semibold">Guides</h2>
+    <ul class="mt-2 grid gap-2 text-sm md:grid-cols-2">{GUIDES.slice(0, 8).map((g) => <li><a href={g.url}>{g.title}</a></li>)}</ul>
+    <p class="mt-3 text-sm"><a href="/guides/">All {GUIDES.length} guides</a></p>
   </section>
 </Base>

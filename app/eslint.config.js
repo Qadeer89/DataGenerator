@@ -1,7 +1,7 @@
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['src/env.d.ts', 'dist', '.astro', 'public/runtime', 'test-results', 'playwright-report', 'node_modules'] },
+  { ignores: ['src/env.d.ts', 'dist', 'dist-ads', '.astro', 'public/runtime', 'test-results', 'playwright-report', 'node_modules'] },
   ...tseslint.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],

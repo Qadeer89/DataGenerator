@@ -1,0 +1,34 @@
+---
+import Base from './Base.astro';
+import { GUIDES } from '../lib/guides';
+import { SITE } from '../site.config';
+
+const { frontmatter } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const abs = (p: string) => new URL(p, Astro.site).href;
+const others = GUIDES.filter((g) => g.url !== Astro.url.pathname);
+const related = [...others.filter((g) => g.category === frontmatter.category), ...others.filter((g) => g.category !== frontmatter.category && g.order > frontmatter.order), ...others].filter((g, i, a) => a.indexOf(g) === i).slice(0, 3);
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'TechArticle', headline: frontmatter.title, description: frontmatter.description, dateModified: SITE.updated, mainEntityOfPage: url, author: { '@type': 'Organization', name: SITE.operator || SITE.name } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Guides', '/guides/'], [frontmatter.title, Astro.url.pathname]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(p as string) })) },
+];
+---
+<Base title={`${frontmatter.title} | ${SITE.brand}`} description={frontmatter.description} jsonLd={jsonLd} type="article" ads>
+  <nav aria-label="Breadcrumb" class="mb-3 text-xs text-slate-600"><a href="/">Home</a> / <a href="/guides/">Guides</a></nav>
+  <article class="prose">
+    <h1>{frontmatter.title}</h1>
+    <p class="text-xs text-slate-500">Updated {SITE.updated}</p>
+    <slot />
+  </article>
+  {SITE.adsenseClient && (
+    <aside data-ad-box hidden class="ad-box" aria-label="Advertisement">
+      <p class="text-xs text-slate-500">Advertisement. Served by Google, which may use cookies. <a href="/privacy-policy/">Privacy Policy</a></p>
+      <div data-ad-target></div>
+    </aside>
+  )}
+  <nav aria-label="Related guides" class="mt-10 max-w-3xl border-t border-slate-200 pt-4">
+    <h2 class="font-semibold">Related guides</h2>
+    <ul class="mt-2 list-disc pl-5 text-sm">{related.map((g) => <li><a href={g.url}>{g.title}</a></li>)}</ul>
+    <p class="mt-4 text-sm"><a href="/generator/">Open the generator</a></p>
+  </nav>
+</Base>

@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { IS_DRAFT, SITE } from '../site.config';
+---
+<Base title="Terms of Service | TetraTrack" description="The conditions for using the generator and guides: permitted use, synthetic data, verification limits and liability.">
+  <article class="prose">
+    <h1>Terms of Service</h1>
+    <p>Last updated {SITE.updated}.</p>
+    {IS_DRAFT && <p><strong>Draft.</strong> Operator details are missing and these terms have not had legal review.</p>}
+    <h2>The service</h2>
+    <p>{SITE.operator || 'The operator'} provides a free browser tool that creates synthetic test data, and guides about testing. You may use it for personal and commercial work.</p>
+    <h2>Generated data</h2>
+    <p>We claim no ownership of files you generate. The data is fictional. Names are combined from small word lists and can by chance match a real person or company. Do not present generated data as real records.</p>
+    <h2>Acceptable use</h2>
+    <p>Do not use the output to deceive or defraud, to create fake identities, reviews or documents, or to send messages to addresses or numbers as if they were real contacts. Do not attack or overload the site.</p>
+    <h2>Your responsibility</h2>
+    <p>Check files before you load them into any system. Never run a generated SQL script against a database you cannot afford to change, in particular with DROP TABLE statements switched on.</p>
+    <h2>No warranty</h2>
+    <p>The site is provided as is. Some export formats have only been parsed, not loaded into the real system; see <a href="/formats/">formats</a>. As far as the law allows, we are not liable for loss arising from use of the site or its output. Rights you have as a consumer that cannot be excluded stay in force.</p>
+    <h2>Changes and contact</h2>
+    <p>We may change the service and these terms. Questions: <a href="/contact/">contact</a>.</p>
+  </article>
+</Base>

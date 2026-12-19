@@ -2,7 +2,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { SECURITY_HEADERS } from './security-headers.mjs';
+import { headersFor, SECURITY_HEADERS } from './security-headers.mjs';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -10,7 +10,7 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.svg': 'image/svg+xml',
 };
 
-export function startServer({ root = path.resolve(import.meta.dirname, '..', 'dist'), port = 0, extraHeaders = {} } = {}) {
+export function startServer({ root = path.resolve(import.meta.dirname, '..', 'dist'), port = 0, extraHeaders = {}, ads = !!process.env.ADSENSE_CLIENT } = {}) {
   const log = [];
   const server = http.createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
@@ -23,11 +23,15 @@ export function startServer({ root = path.resolve(import.meta.dirname, '..', 'di
     let file = path.join(root, rel);
     if (!file.startsWith(root)) { res.writeHead(403); return res.end(); }
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
-    if (!fs.existsSync(file)) { res.writeHead(404, SECURITY_HEADERS); return res.end('Not found'); }
+    if (!fs.existsSync(file)) {
+      const page = path.join(root, '404.html');
+      res.writeHead(404, { ...SECURITY_HEADERS, 'Content-Type': TYPES['.html'] });
+      return res.end(fs.existsSync(page) ? fs.readFileSync(page) : 'Not found');
+    }
     const ext = path.extname(file);
     const immutable = rel.startsWith('/_astro/');
     res.writeHead(200, {
-      ...SECURITY_HEADERS,
+      ...headersFor(url.pathname, { ads }),
       ...extraHeaders,
       'Content-Type': TYPES[ext] ?? 'application/octet-stream',
       'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'public, max-age=3600',

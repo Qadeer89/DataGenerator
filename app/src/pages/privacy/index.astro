@@ -1,15 +1,19 @@
 ---
 import Base from '../../layouts/Base.astro';
 ---
-<Base title="How privacy works | Test Data Generator" description="What runs where, what is stored in your browser, and how to verify that generated data never leaves your device.">
-  <article class="max-w-3xl space-y-4">
-    <h1 class="text-2xl font-bold tracking-tight">How privacy works</h1>
-    <p>Generation happens in a web worker on your device. The server only delivers static files: the page, the generator code and a self-hosted copy of the Python runtime.</p>
-    <h2 class="pt-2 text-lg font-semibold">What is stored in your browser</h2>
+<Base title="How privacy works | TetraTrack" description="What runs where, what is stored in your browser, and how to verify that generated data never leaves your device.">
+  <article class="prose">
+    <h1>How privacy works</h1>
+    <p>Generation happens in a web worker on your device. The server only delivers static files: the pages, the generator code and a self-hosted copy of the Python runtime.</p>
+    <h2>What is stored in your browser</h2>
     <p>Large exports may be staged in your browser's private file storage (OPFS) while they are written, then handed to you as a download and removed. If a tab closes in the middle of a run, the leftover file is removed the next time you open the generator.</p>
-    <h2 class="pt-2 text-lg font-semibold">How to check it yourself</h2>
-    <p>Open your browser's developer tools, go to the Network tab, and press Generate. You should see requests to this site only, and none that contain your data. The page also sends a Content Security Policy that blocks connections to other sites.</p>
-    <h2 class="pt-2 text-lg font-semibold">Private windows</h2>
+    <h2>The generator page</h2>
+    <p>It carries no advertising and no analytics, and sends a Content Security Policy that blocks connections to other sites. Guide pages may carry ads; before any ad code loads there, leftover export files are removed from browser storage.</p>
+    <h2>How to check it yourself</h2>
+    <p>Follow the step by step check in <a href="/guides/verify-nothing-is-uploaded/">Verify that nothing is uploaded</a>. Legal details are in the <a href="/privacy-policy/">Privacy Policy</a>.</p>
+    <h2>What this does not cover</h2>
+    <p>A browser extension with access to the page, software running on your device or whoever controls your computer may still be able to read what you see or download.</p>
+    <h2>Private windows</h2>
     <p>Some browsers keep browser storage in memory in private windows. Large exports can fail there, so the tool warns you when it detects a small quota.</p>
   </article>
 </Base>

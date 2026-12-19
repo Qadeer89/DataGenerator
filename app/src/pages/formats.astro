@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { DIALECTS, DIALECT_INFO, FORMATS, FORMAT_IDS } from '../lib/formats';
+const planned = ['TXT and fixed width', 'ORC', 'gzip wrapper', 'Partitioned output', 'Folder output'];
+const word = { L1: 'Read back', L2: 'Parsed only' };
+---
+<Base title="Export formats and what was verified | TetraTrack" description="Every export format of the generator, with a plain statement of how it was tested and which formats are planned but not available.">
+  <article class="prose">
+    <h1>Export formats and verification status</h1>
+    <p><strong>Read back</strong> means our automated tests loaded the output with an independent reader or a real engine and checked it. <strong>Parsed only</strong> means the structure or syntax was checked, but the file was never loaded into the real target system. Test with your own system before you rely on a parsed-only format.</p>
+    <h2>Available formats</h2>
+    <table>
+      <thead><tr><th>Format</th><th>File</th><th>Status</th><th>What was checked</th></tr></thead>
+      <tbody>{FORMAT_IDS.filter((f) => f !== 'sql').map((f) => <tr><td>{FORMATS[f].label}</td><td>.{FORMATS[f].ext}</td><td>{word[FORMATS[f].level]}</td><td>{FORMATS[f].verified}</td></tr>)}</tbody>
+    </table>
+    <h2>SQL INSERT scripts by dialect</h2>
+    <table>
+      <thead><tr><th>Dialect</th><th>Status</th><th>What was checked</th></tr></thead>
+      <tbody>{DIALECTS.map((d) => <tr><td>{DIALECT_INFO[d].label}</td><td>{word[DIALECT_INFO[d].level]}</td><td>{DIALECT_INFO[d].verified}</td></tr>)}</tbody>
+    </table>
+    <h2>Planned, not available</h2>
+    <ul>{planned.map((p) => <li>{p}</li>)}</ul>
+    <p>Related reading: <a href="/guides/sql-insert-scripts/">SQL scripts</a>, <a href="/guides/parquet-test-files/">Parquet</a>, <a href="/guides/nosql-import-files/">NoSQL import files</a>.</p>
+  </article>
+</Base>
