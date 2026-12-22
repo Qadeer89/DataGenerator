@@ -20,7 +20,7 @@ for (const k of ['ADSENSE_CLIENT', 'ADSENSE_SLOT', 'CONSENT_MODE', 'SITE_URL']) 
 execSync('npx astro build', { cwd: APP, stdio: 'inherit', env });
 
 const dist = path.join(APP, 'dist');
-const problems = verifyDist(dist, 'https://data.tetratrack.top');
+const problems = verifyDist(dist, process.env.SITE_URL || 'https://data.tetratrack.top');
 if (problems.length) {
   process.stderr.write(problems.join('\n') + '\n');
   process.exit(1);
