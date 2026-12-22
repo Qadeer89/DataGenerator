@@ -1,6 +1,6 @@
 # AdSense submission checklist (do not submit yet)
 
-- [ ] Site live on https://data.tetratrack.top and indexed in Search Console
+- [ ] Site live on https://tetratrack.top and indexed in Search Console
 - [ ] Contact email published; legal pages reviewed; no "Draft" notice
 - [ ] Guides expanded and proofread by a person
 - [ ] Google's consent message configured; build with `CONSENT_MODE=google` and test it

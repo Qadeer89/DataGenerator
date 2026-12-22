@@ -1,6 +1,6 @@
 import { test, expect, type APIRequestContext } from '@playwright/test';
 
-const ORIGIN = 'https://data.tetratrack.top';
+const ORIGIN = 'https://tetratrack.top';
 const paths = async (request: APIRequestContext) => {
   const xml = await (await request.get('/sitemap.xml')).text();
   return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => (m[1] as string).replace(ORIGIN, ''));

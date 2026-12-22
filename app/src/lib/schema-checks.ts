@@ -192,6 +192,18 @@ function checkField(spec: TSpec, t: TTable, f: TField, idx: number, pos: Map<num
     case 'datetime':
       if (f.min > f.max) add([...path, 'max'], 'Latest must not be before earliest');
       break;
+    case 'email':
+    case 'username': {
+      const nf = f.nameFrom;
+      if (!nf) break;
+      const need = (key: 'first' | 'last' | 'full', id: number, want: TField['type']) => {
+        const src = t.fields.find((x) => x.id === id);
+        if (!src || !before(src.id) || src.type !== want) add([...path, 'nameFrom', key], `Pick a ${want.replace('_', ' ')} field listed before this one`);
+      };
+      if ('full' in nf) need('full', nf.full, 'full_name');
+      else { need('first', nf.first, 'first_name'); need('last', nf.last, 'last_name'); }
+      break;
+    }
     case 'enum':
       if (new Set(f.values).size !== f.values.length) add([...path, 'values'], 'Values must be different from each other');
       if (f.weights && (f.weights.length !== f.values.length || f.weights.reduce((a, b) => a + b, 0) <= 0)) add([...path, 'weights'], 'Give one weight per value; at least one above zero');

@@ -1,5 +1,7 @@
 # VPS deployment runbook
 
+> Production now runs on the root domain `tetratrack.top`; see `ROOT_DOMAIN_CUTOVER.md`. This runbook describes the original standalone install on the subdomain `data.tetratrack.top` and is still the right base for a fresh server. Releases built today default to the root origin, so set `RELEASE_SITE_URL=https://data.tetratrack.top` at `npm run release` for a subdomain install.
+
 Run these yourself over SSH. The server is shared: nothing here touches PM2, other sites, packages or the default site.
 Values to discover are written as `<...>`. Labels: **READ-ONLY**, **SAFE PREPARATION** (new files only), **PRODUCTION CHANGE**, **ROLLBACK**.
 Target directory below: `/var/www/tetratrack-data-generator` (change it everywhere, including the nginx file, if you choose another).

@@ -12,7 +12,7 @@ const noAds = {
 
 export default defineConfig({
   // Production domain. SITE_URL overrides it (canonical URLs and the sitemap use it).
-  site: process.env.SITE_URL || 'https://data.tetratrack.top',
+  site: process.env.SITE_URL || 'https://tetratrack.top',
   trailingSlash: 'always',
   output: 'static',
   integrations: [react()],

@@ -11,7 +11,7 @@ export function listFiles(dir, base = dir) {
     e.isDirectory() ? listFiles(path.join(dir, e.name), base) : [path.relative(base, path.join(dir, e.name)).replace(/\\/g, '/')]);
 }
 
-export function verifyDist(dist = path.join(APP, 'dist'), origin = process.env.SITE_URL || 'https://data.tetratrack.top') {
+export function verifyDist(dist = path.join(APP, 'dist'), origin = process.env.SITE_URL || 'https://tetratrack.top') {
   const problems = [];
   if (!fs.existsSync(dist)) return ['dist/ does not exist: run npm run build'];
   const files = listFiles(dist);

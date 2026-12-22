@@ -22,8 +22,8 @@ export const FIELD_META: Record<TFieldType, IFieldMeta> = {
   first_name: { label: 'First name', group: 'Personal', hint: 'From a built-in list of names.' },
   last_name: { label: 'Last name', group: 'Personal', hint: 'From a built-in list of names.' },
   full_name: { label: 'Full name', group: 'Personal', hint: 'First and last name.' },
-  email: { label: 'Email', group: 'Personal', hint: 'Uses reserved example domains, never a real mailbox.' },
-  username: { label: 'Username', group: 'Personal', hint: 'Like ali.k42. Unique option appends the row number.' },
+  email: { label: 'Email', group: 'Personal', hint: 'Uses reserved example domains, never a real mailbox. Can be built from the name fields of the same row.' },
+  username: { label: 'Username', group: 'Personal', hint: 'Like ali.k42. Unique option appends the row number. Can be built from the name fields of the same row.' },
   phone: { label: 'Phone', group: 'Personal', hint: 'Fictional 555-01xx style numbers.' },
   company: { label: 'Company', group: 'Personal', hint: 'Made-up company names.' },
   job_title: { label: 'Job title', group: 'Personal', hint: 'From a built-in list.' },
@@ -53,8 +53,8 @@ export function makeField(type: TFieldType, id: number, name: string): TField {
     case 'date': return { ...b, type, min: '2000-01-01', max: '2024-12-31', after: null };
     case 'datetime': return { ...b, type, min: '2020-01-01T00:00:00', max: '2024-12-31T23:59:59' };
     case 'enum': return { ...b, type, values: ['active', 'pending', 'closed'] };
-    case 'email': return { ...b, type, unique: false };
-    case 'username': return { ...b, type, unique: false };
+    case 'email': return { ...b, type, unique: false, nameFrom: null };
+    case 'username': return { ...b, type, unique: false, nameFrom: null };
     case 'phone': return { ...b, type, phoneFormat: 'national' };
     case 'sentence': return { ...b, type, minWords: 4, maxWords: 10 };
     case 'pattern': return { ...b, type, pattern: 'ORD-{n:6}', unique: true };
@@ -78,6 +78,17 @@ export function defaultName(type: TFieldType, taken: readonly string[]): string 
   for (let i = 2; ; i++) if (!lower.has(`${base}_${i}`)) return `${base}_${i}`;
 }
 
+export type TNameFrom = { first: number; last: number } | { full: number };
+
+/** Name fields an email or username can be built from, taken from the fields listed above it. */
+export function suggestNameFrom(earlier: readonly TField[]): TNameFrom | null {
+  const first = earlier.find((f) => f.type === 'first_name');
+  const last = earlier.find((f) => f.type === 'last_name');
+  if (first && last) return { first: first.id, last: last.id };
+  const full = earlier.find((f) => f.type === 'full_name');
+  return full ? { full: full.id } : null;
+}
+
 /** First key field of another table, used to prefill a new reference field. */
 export function firstReferenceTarget(tables: readonly TTable[], currentId: number): { table: number; field: number } | null {
   for (const t of tables) {
@@ -92,7 +103,7 @@ export const DEFAULT_FIELDS: TField[] = [
   makeField('sequence', 1, 'id'),
   makeField('first_name', 2, 'first_name'),
   makeField('last_name', 3, 'last_name'),
-  { ...makeField('email', 4, 'email'), unique: true } as TField,
+  { ...makeField('email', 4, 'email'), unique: true, nameFrom: { first: 2, last: 3 } } as TField,
   makeField('phone', 5, 'phone'),
   makeField('city', 6, 'city'),
   makeField('date', 7, 'signup_date'),

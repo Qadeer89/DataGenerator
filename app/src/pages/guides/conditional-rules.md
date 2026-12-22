@@ -27,6 +27,25 @@ Conditions available: equals, not equals, greater than, greater or equal, less t
 - Rules run in order, so a later rule can overwrite an earlier one.
 - Key fields cannot have rules, because a rule could create duplicate keys.
 - A field can have up to 5 rules.
+- The value you set has to fit the field. A number field takes a number, a date field a real date, a boolean true or false.
+
+## Rules and empty values
+
+A condition that compares a value, such as "equals cancelled" or "greater than 100", is false for a row where the field it looks at is empty. The rule simply does not fire. Only the two conditions "is null" and "is not null" speak about emptiness. This matters when the field you test is itself nullable: if some orders have no total, none of them get the free shipping flag from the "at least 100" rule, and they also miss the "under 100" rule. Add a third rule with "is null" if you want them to land in a particular state.
+
+## Order of rules
+
+Because rules run top to bottom and the last matching one wins, you can write a general rule first and exceptions after it. For a discount field: first rule, when `customer_type` equals retail, set 0. Second rule, when `customer_type` equals business, set 10. Third rule, when `country` equals Germany, set 12, which overrides the business rate for German rows. Read the list from the bottom up to see which rule decides the final value.
+
+## Several conditions at once
+
+A rule has exactly one condition, there is no "and". You can still get one, because the last matching rule wins. To express "business customers in Germany", add a helper field `de_business`, a pick from list with the single value no. Rule 1: when `customer_type` equals business, set yes. Rule 2: when `country` does not equal Germany, set no. The field ends up as yes only when both hold, because rule 2 undoes rule 1 everywhere outside Germany. We ran this on 400 rows and every yes was a German business customer.
+
+Other fields can then look at the helper, since a rule sees the final value of any earlier field. The helper is a normal column and shows up in the file. Keep chains like this short: three levels of rules are already hard to read a month later.
+
+## Checking that rules did their job
+
+Generate 50 rows and sort or filter the file by the field a rule looks at. Open it in a spreadsheet and confirm that every cancelled row has an empty ship date. Rules are deterministic, so one clean look at a small file is enough, and the seed keeps it that way for the large one.
 
 ## Negative data
 

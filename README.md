@@ -1,6 +1,6 @@
 # TetraTrack Test Data Generator
 
-Static web app that creates synthetic test data in the browser (Pyodide in a web worker). Production address: https://data.tetratrack.top
+Static web app that creates synthetic test data in the browser (Pyodide in a web worker). Production address: https://tetratrack.top (`data.tetratrack.top` redirects to it)
 No backend, no database, nothing generated is uploaded.
 
 | Folder | Contents |

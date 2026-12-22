@@ -15,7 +15,7 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.csv as pacsv
 
-ENGINE_VERSION = "2.0.0"
+ENGINE_VERSION = "2.1.0"  # 2.1.0: optional nameFrom on email and username; existing specs produce identical output
 STREAM_ID = "philox4x64-10/raw-words/own-transforms/v2"
 BLOCK = 10_000
 U64 = np.uint64
@@ -498,6 +498,22 @@ def _validate_field(spec, t, f, T, pos):
             raise ValueError("lookup target field not found")
     if ty in ("username", "email") and "unique" in f and not isinstance(f["unique"], bool):
         raise ValueError("unique must be boolean")
+    if ty in ("username", "email") and f.get("nameFrom") is not None:
+        nf, fm = f["nameFrom"], _fmap(t)
+
+        def need(key, want):
+            src = fm.get(nf.get(key))
+            if src is None or pos[src["id"]] >= pos[f["id"]] or src["type"] != want:
+                raise ValueError(f"nameFrom.{key} must point at a {want} field listed before this one")
+        if not isinstance(nf, dict):
+            raise ValueError("nameFrom must be an object")
+        if set(nf) == {"full"}:
+            need("full", "full_name")
+        elif set(nf) == {"first", "last"}:
+            need("first", "first_name")
+            need("last", "last_name")
+        else:
+            raise ValueError("nameFrom needs either full, or first and last")
     _validate_rules(spec, t, f, pos)
 
 
@@ -668,6 +684,24 @@ def _capitalize(s):
     return _join("", pc.utf8_upper(pc.utf8_slice_codeunits(s, 0, 1)), pc.utf8_slice_codeunits(s, 1))
 
 
+_NO_STRING = pa.scalar(None, pa.string())
+
+
+def _nonempty(s):
+    return pc.if_else(pc.equal(pc.utf8_length(s), 0), _NO_STRING, s)
+
+
+def _slug(a):
+    """A name column as it appears in an email address: lower case letters and digits only. Empty becomes null."""
+    return _nonempty(pc.replace_substring_regex(pc.utf8_lower(a), "[^a-z0-9]", ""))
+
+
+def _slug_full(a):
+    """A full name column as 'first.last'. Empty becomes null."""
+    s = pc.replace_substring_regex(pc.utf8_lower(a), r"[^a-z0-9\s]", "")
+    return _nonempty(pc.replace_substring_regex(pc.utf8_trim_whitespace(s), r"\s+", "."))
+
+
 def _gen_pattern(f, seed, tid, rows):
     items = parse_pattern(f["pattern"])
     k = sum(x[3] for x in items if x[0] == "rand") + sum(1 for x in items if x[0] == "rand" and x[2] != x[3])
@@ -832,9 +866,24 @@ class Chunk:
             return _join(" ", _take("first", fi), _take("last", la))
         if ty in ("email", "username"):
             num = pc.cast(pa.array(rows + 1 if f.get("unique") else rint(w[:, 2], 10000)), pa.string())
+            own_first, own_last = _take("first_l", fi), _take("last_l", la)
+            nf = f.get("nameFrom")  # optional link to the name columns of the same row; without it the name is random
+            if nf and "full" in nf:
+                dotted = _slug_full(self.col(nf["full"]))
+                if ty == "email":
+                    name = pc.coalesce(dotted, _join(".", own_first, own_last))
+                    return _join("@", _join(".", name, num), _take("domain", rint(w[:, 3], len(DOMAINS))))
+                m = pc.extract_regex(dotted, r"^(?P<f>[^.]*)\.?(?P<l>.?)")
+                first = pc.coalesce(_nonempty(pc.struct_field(m, [0])), own_first)
+                last = pc.coalesce(_nonempty(pc.struct_field(m, [1])), own_last)
+            elif nf:
+                first = pc.coalesce(_slug(self.col(nf["first"])), own_first)
+                last = pc.coalesce(_slug(self.col(nf["last"])), own_last)
+            else:
+                first, last = own_first, own_last
             if ty == "email":
-                return _join("@", _join(".", _take("first_l", fi), _take("last_l", la), num), _take("domain", rint(w[:, 3], len(DOMAINS))))
-            return _join("", _take("first_l", fi), pc.utf8_slice_codeunits(_take("last_l", la), 0, 1), num)
+                return _join("@", _join(".", first, last, num), _take("domain", rint(w[:, 3], len(DOMAINS))))
+            return _join("", first, pc.utf8_slice_codeunits(last, 0, 1), num)
         if ty == "phone":
             area = _take("area", rint(w[:, 0], len(AREA)))
             line = _join("", pa.scalar("0"), pc.cast(pa.array(100 + rint(w[:, 1], 100)), pa.string()))

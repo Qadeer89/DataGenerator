@@ -120,6 +120,34 @@ describe('relationships', () => {
   });
 });
 
+describe('email and username built from names (nameFrom)', () => {
+  const people = (email: object, extra: TField[] = []) => one({}, [mk('sequence', 1, 'id'), mk('first_name', 2, 'first'), mk('last_name', 3, 'last'), mk('full_name', 4, 'name'), ...extra, mk('email', 9, 'email', email)]);
+  it('the default schema and the shop example link the email to the name', () => {
+    expect(DEFAULT_FIELDS.find((f) => f.type === 'email')).toMatchObject({ nameFrom: { first: 2, last: 3 } });
+    expect(shopExample(10).tables[0]?.fields.find((f) => f.type === 'email')).toMatchObject({ nameFrom: { full: 2 } });
+  });
+  it('accepts first and last, or a full name; null and a missing key mean random', () => {
+    expect(validateSpec(people({ nameFrom: { first: 2, last: 3 } })).ok).toBe(true);
+    expect(validateSpec(people({ nameFrom: { full: 4 } })).ok).toBe(true);
+    expect(validateSpec(people({ nameFrom: null })).ok).toBe(true);
+    const old = one({}, [{ ...makeField('email', 1, 'email'), nameFrom: undefined }]);
+    expect(validateSpec(old).ok).toBe(true);
+  });
+  it('refuses a wrong type, a missing field, a later field and mixed shapes', () => {
+    expect(errs(people({ nameFrom: { first: 3, last: 2 } })).join()).toMatch(/first name field/);
+    expect(errs(people({ nameFrom: { full: 2 } })).join()).toMatch(/full name field/);
+    expect(errs(people({ nameFrom: { full: 99 } })).join()).toMatch(/full name field/);
+    expect(errs(one({}, [mk('email', 1, 'email', { nameFrom: { full: 2 } }), mk('full_name', 2, 'name')])).join()).toMatch(/listed before/);
+    expect(validateSpec(people({ nameFrom: { first: 2, last: 3, full: 4 } })).ok).toBe(false);
+  });
+  it('deleting a name field unlinks the email instead of deleting it', () => {
+    const t = [{ id: 1, name: 'customers', rows: 10, fields: DEFAULT_FIELDS }] as TTable[];
+    const out = prune(t, { field: { tableId: 1, fieldId: 2 } })[0] as TTable;
+    expect(out.fields.find((f) => f.type === 'email')).toMatchObject({ nameFrom: null });
+    expect(prune(t, { field: { tableId: 1, fieldId: 5 } })[0]?.fields.find((f) => f.type === 'email')).toMatchObject({ nameFrom: { first: 2, last: 3 } });
+  });
+});
+
 describe('migration and schema files', () => {
   const v1 = { version: 1, seed: 5, rows: 50, format: 'json', csv: { nullValue: '', formulaGuard: true }, table: { name: 'people', fields: DEFAULT_FIELDS.map((f) => Object.fromEntries(Object.entries(f).filter(([k]) => k !== 'rules'))) } };
   it('migrates v1 to v2 with table id 1', () => {

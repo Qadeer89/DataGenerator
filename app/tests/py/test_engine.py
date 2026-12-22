@@ -369,5 +369,63 @@ class MultiTable(unittest.TestCase):
         self.assertEqual(d, open(path).read().strip(), 'engine output changed: bump ENGINE_VERSION deliberately and regenerate')
 
 
+class EmailFromName(unittest.TestCase):
+    """An email or username can be built from the name columns of the same row (nameFrom)."""
+
+    def people(self, extra, rows=800):
+        base = [fld(1, 'id', 'sequence', start=1, step=1), fld(2, 'first', 'first_name'), fld(3, 'last', 'last_name'), fld(4, 'name', 'full_name')]
+        return spec(base + extra, rows)
+
+    def test_email_matches_first_and_last(self):
+        h, rows = parse_csv(render(self.people([fld(5, 'email', 'email', unique=True, nameFrom=dict(first=2, last=3))]), 300)[0])
+        for r in rows:
+            local = r[h.index('email')].split('@')[0]
+            self.assertEqual(local, f"{r[h.index('first')].lower()}.{r[h.index('last')].lower()}.{r[h.index('id')]}")
+
+    def test_email_matches_full_name(self):
+        h, rows = parse_csv(render(self.people([fld(5, 'email', 'email', unique=True, nameFrom=dict(full=4))]), 300)[0])
+        for r in rows:
+            local = r[h.index('email')].split('@')[0]
+            self.assertEqual(local, f"{r[h.index('name')].lower().replace(' ', '.')}.{r[h.index('id')]}")
+
+    def test_username_matches_name(self):
+        h, rows = parse_csv(render(self.people([fld(5, 'user', 'username', unique=True, nameFrom=dict(first=2, last=3))]), 300)[0])
+        for r in rows:
+            self.assertEqual(r[h.index('user')], f"{r[h.index('first')].lower()}{r[h.index('last')][0].lower()}{r[h.index('id')]}")
+
+    def test_without_link_output_is_unchanged(self):
+        a = render(self.people([fld(5, 'email', 'email', unique=True)]), 300)[0]
+        b = render(self.people([fld(5, 'email', 'email', unique=True, nameFrom=None)]), 300)[0]
+        self.assertEqual(a, b)
+        h, rows = parse_csv(a)
+        self.assertTrue(any(r[h.index('email')].split('.')[0] != r[h.index('first')].lower() for r in rows))
+
+    def test_rule_changed_name_flows_into_email_and_nulls_fall_back(self):
+        rules = [dict(when=dict(field=1, op='le', value=5), then=dict(action='set_value', value="O'Brien-Smith"))]
+        first = fld(2, 'first', 'first_name', rules=rules, nullable=True, nullProbability=0.3)
+        sp = spec([fld(1, 'id', 'sequence', start=1, step=1), first, fld(3, 'last', 'last_name'), fld(4, 'email', 'email', unique=True, nameFrom=dict(first=2, last=3))], 400)
+        h, rows = parse_csv(render(sp, 400)[0])
+        for r in rows:
+            local = r[h.index('email')].split('@')[0]
+            self.assertRegex(local, r'^[a-z0-9]+\.[a-z0-9]+\.\d+$')           # no apostrophe, hyphen or empty part
+            if int(r[0]) <= 5:
+                self.assertTrue(local.startswith('obriensmith.'))
+            elif r[h.index('first')] != '':
+                self.assertTrue(local.startswith(r[h.index('first')].lower() + '.'))
+
+    def test_chunk_size_independent(self):
+        sp = self.people([fld(5, 'email', 'email', unique=True, nameFrom=dict(first=2, last=3)), fld(6, 'user', 'username', nameFrom=dict(full=4))], 1000)
+        self.assertEqual(render(sp, 100)[0], render(sp, 999)[0])
+
+    def test_invalid_links_are_refused(self):
+        bad = [dict(first=2), dict(first=2, last=2), dict(first=3, last=2), dict(full=2), dict(full=99), dict(first=2, last=3, full=4), dict(first=6, last=3), 'x']
+        for nf in bad:
+            with self.subTest(nf=nf), self.assertRaises(ValueError):
+                e.validate_spec(self.people([fld(5, 'email', 'email', nameFrom=nf), fld(6, 'late', 'first_name')]))
+        with self.assertRaises(ValueError):      # the name field must be listed before the email
+            e.validate_spec(spec([fld(1, 'email', 'email', nameFrom=dict(full=2)), fld(2, 'name', 'full_name')]))
+        e.validate_spec(self.people([fld(5, 'email', 'email', nameFrom=dict(full=4))]))
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=1)

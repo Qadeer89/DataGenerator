@@ -193,6 +193,32 @@ export function FieldCard({ field, index, count, errors, table, tables, kindOf, 
             </select>
           </div>
         </>)}
+        {(field.type === 'email' || field.type === 'username') && (() => {
+          const firsts = earlier.filter((f) => f.type === 'first_name');
+          const lasts = earlier.filter((f) => f.type === 'last_name');
+          const options = [
+            ...earlier.filter((f) => f.type === 'full_name').map((f) => ({ value: `full:${f.id}`, label: `${f.name} (full name)` })),
+            ...firsts.flatMap((a) => lasts.map((b) => ({ value: `fl:${a.id}:${b.id}`, label: `${a.name} and ${b.name}` }))),
+          ];
+          const nf = field.nameFrom;
+          const current = !nf ? 'none' : 'full' in nf ? `full:${nf.full}` : `fl:${nf.first}:${nf.last}`;
+          const pick = (v: string) => {
+            if (v === 'none') return set({ nameFrom: null });
+            const [kind, a, b] = v.split(':');
+            set({ nameFrom: kind === 'full' ? { full: Number(a) } : { first: Number(a), last: Number(b) } });
+          };
+          return (
+            <div>
+              <label className={LABEL} htmlFor={`${p}-nf`}>Take the name from</label>
+              <select id={`${p}-nf`} className={INPUT} value={current} onChange={(e) => pick(e.target.value)}>
+                <option value="none">A random name (not linked)</option>
+                {nf && !options.some((o) => o.value === current) && <option value={current}>(choose)</option>}
+                {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+              {options.length === 0 && !nf && <span className="text-xs text-slate-500">Put a first and last name field, or a full name field, above this one to link them.</span>}
+            </div>
+          );
+        })()}
         {field.type === 'lookup' && (<>
           <div>
             <label className={LABEL} htmlFor={`${p}-lv`}>Through reference</label>

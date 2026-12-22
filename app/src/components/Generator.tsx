@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FIELD_TYPES, LIMITS, validateSpec, type TField, type TFieldType, type TSpec, type TTable } from '../lib/schema';
-import { DEFAULT_FIELDS, FIELD_META, defaultName, firstReferenceTarget, makeField, retype } from '../lib/field-meta';
+import { DEFAULT_FIELDS, FIELD_META, defaultName, firstReferenceTarget, makeField, retype, suggestNameFrom } from '../lib/field-meta';
 import { EngineClient, WorkerStalledError, type IBootState } from '../lib/engine-client';
 import type { IFeatureReport, IRunResult, TSinkRequest } from '../lib/protocol';
 import { DIALECTS, DIALECT_INFO, FORMATS, FORMAT_IDS, PARQUET_CODECS, isTabular, type TDialect, type TFormatId, type TParquetCodec } from '../lib/formats';
@@ -128,7 +128,9 @@ export default function Generator() {
   const addField = () => {
     if (active.fields.length >= LIMITS.maxFields) return;
     const base = makeField(addType, nextFieldId, defaultName(addType, active.fields.map((f) => f.name)));
-    const nf = base.type === 'reference' ? { ...base, ...(firstReferenceTarget(tables, active.id) ?? {}) } as TField : base;
+    const nf = base.type === 'reference' ? { ...base, ...(firstReferenceTarget(tables, active.id) ?? {}) } as TField
+      : base.type === 'email' || base.type === 'username' ? { ...base, nameFrom: suggestNameFrom(active.fields) } as TField
+        : base;
     setFields((fs) => [...fs, nf]);
     setNextFieldId((n) => n + 1);
   };
@@ -315,7 +317,8 @@ export default function Generator() {
             <FieldCard key={f.id} field={f} index={i} count={active.fields.length} errors={errs.fieldMap.get(`${active.id}:${f.id}`) ?? []}
               table={active} tables={tables} kindOf={kindFor(active)}
               onChange={(nf) => updateField(f.id, nf)}
-              onRetype={(t) => updateField(f.id, t === 'reference' ? ({ ...retype(f, t), ...(firstReferenceTarget(tables, active.id) ?? {}) } as TField) : retype(f, t))}
+              onRetype={(t) => updateField(f.id, t === 'reference' ? ({ ...retype(f, t), ...(firstReferenceTarget(tables, active.id) ?? {}) } as TField)
+                : t === 'email' || t === 'username' ? ({ ...retype(f, t), nameFrom: suggestNameFrom(active.fields.slice(0, i)) } as TField) : retype(f, t))}
               onMove={(d) => move(i, d)} onDuplicate={() => duplicate(f)}
               onDelete={() => setTables((ts) => prune(ts, { field: { tableId: active.id, fieldId: f.id } }))} />
           ))}

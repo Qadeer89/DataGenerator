@@ -10,7 +10,7 @@ export function shopExample(customers = 1000): { seed: number; tables: TTable[] 
     seed: 20240601,
     tables: [
       { id: 1, name: 'customers', rows: customers, fields: [
-        f('sequence', 1, 'id'), f('full_name', 2, 'name'), f('email', 3, 'email', { unique: true }), f('country', 4, 'country'),
+        f('sequence', 1, 'id'), f('full_name', 2, 'name'), f('email', 3, 'email', { unique: true, nameFrom: { full: 2 } }), f('country', 4, 'country'),
         f('date', 5, 'signup_date', { min: '2020-01-01', max: '2022-12-31' }), f('boolean', 6, 'is_vip', { trueProbability: 0.1 }),
       ] },
       { id: 2, name: 'orders', perParent: { parent: 1, via: 12, count: { mode: 'range', min: 1, max: 9 } }, fields: [

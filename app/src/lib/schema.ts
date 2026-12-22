@@ -55,6 +55,12 @@ const base = {
   rules: z.array(RuleSchema).max(limits.maxRulesPerField).default([]),
 };
 
+/** Build an email or username from name fields of the same row. Null keeps the random name. */
+const NameFromSchema = z.union([
+  z.object({ first: fieldId, last: fieldId }).strict(),
+  z.object({ full: fieldId }).strict(),
+]).nullable().default(null);
+
 const f = <T extends string, S extends z.ZodRawShape>(type: T, shape: S) => z.object({ ...base, type: z.literal(type), ...shape }).strict();
 
 export const FieldSchema = z.discriminatedUnion('type', [
@@ -69,8 +75,8 @@ export const FieldSchema = z.discriminatedUnion('type', [
   f('first_name', {}),
   f('last_name', {}),
   f('full_name', {}),
-  f('email', { unique: z.boolean().default(false) }),
-  f('username', { unique: z.boolean().default(false) }),
+  f('email', { unique: z.boolean().default(false), nameFrom: NameFromSchema }),
+  f('username', { unique: z.boolean().default(false), nameFrom: NameFromSchema }),
   f('phone', { phoneFormat: z.enum(['national', 'international', 'digits']).default('national') }),
   f('company', {}),
   f('job_title', {}),

@@ -1,7 +1,7 @@
 # SEO implementation
 
 - Static HTML for every page; content reads without JavaScript.
-- Unique title and description, canonical URL on `https://data.tetratrack.top`, Open Graph and Twitter summary tags.
+- Unique title and description, canonical URL on `https://tetratrack.top`, Open Graph and Twitter summary tags.
 - JSON-LD: WebSite (home), WebApplication (generator), TechArticle and BreadcrumbList (guides). No ratings, reviews, people or usage numbers.
 - `sitemap.xml`, `robots.txt`, `ads.txt` (no sellers), `404.html` with noindex.
 - Internal links between guides, formats and legal pages; related guides on each article.

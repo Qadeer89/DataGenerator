@@ -31,6 +31,10 @@ export function prune(tables: readonly TTable[], remove: { tableId?: number; fie
       let g = f;
       if (g.rules.some((r) => gone.has(key(t.id, r.when.field)))) g = { ...g, rules: g.rules.filter((r) => !gone.has(key(t.id, r.when.field))) } as TField;
       if (g.type === 'date' && g.after && gone.has(key(t.id, g.after.field))) g = { ...g, after: null };
+      if ((g.type === 'email' || g.type === 'username') && g.nameFrom) {
+        const ids = 'full' in g.nameFrom ? [g.nameFrom.full] : [g.nameFrom.first, g.nameFrom.last];
+        if (ids.some((id) => gone.has(key(t.id, id)))) g = { ...g, nameFrom: null };
+      }
       return g;
     });
     const out: TTable = { ...t, fields };

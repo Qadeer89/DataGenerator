@@ -17,9 +17,9 @@ if (dirty && !process.argv.includes('--allow-dirty')) {
 }
 const env = { ...process.env };
 for (const k of ['ADSENSE_CLIENT', 'ADSENSE_SLOT', 'CONSENT_MODE', 'SITE_URL']) delete env[k];
-// A stray SITE_URL is still ignored. The release origin changes only through the explicit RELEASE_SITE_URL
-// (used for the move from data.tetratrack.top to tetratrack.top), and the same value feeds build and verify.
-const origin = process.env.RELEASE_SITE_URL || 'https://data.tetratrack.top';
+// A stray SITE_URL is still ignored. The release origin changes only through the explicit RELEASE_SITE_URL,
+// and the same value feeds build and verify. Production is the root domain (moved from data.tetratrack.top on 2026-12-22).
+const origin = process.env.RELEASE_SITE_URL || 'https://tetratrack.top';
 env.SITE_URL = origin;
 execSync('npx astro build', { cwd: APP, stdio: 'inherit', env });
 

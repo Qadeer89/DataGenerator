@@ -16,7 +16,7 @@ Both formats carry the same rows. They differ in how a program has to read them.
 ]
 ```
 
-It is what most API mocks and fixtures expect. Many libraries read the whole array into memory before giving you the first item, which hurts with large files. A truncated file is invalid as a whole.
+It is what most API mocks and fixtures expect. Many libraries read the whole array into memory before giving you the first item, which hurts with large files. A truncated file is invalid as a whole. The generator writes one row per line inside the array, so `head -n 5` still shows you the first rows without a JSON viewer.
 
 ## NDJSON
 
@@ -38,7 +38,25 @@ with open("customers.ndjson", encoding="utf-8") as f:
 
 Missing values are `null`, booleans are `true` and `false`, dates are strings such as `"2023-10-09"` and date times are `"2023-10-09T14:05:00"` without a time zone. JSON has no date type, so your loader decides how to interpret them. Test that it does not shift dates by a day when it assumes a local time zone.
 
+Numbers are plain JSON numbers. A decimal field is written as 127.4, not 127.40, because JSON has no way to say how many digits were meant. Integers stay below one trillion, far under the 9,007,199,254,740,991 that JavaScript can hold exactly, so ids survive a round trip through a browser or Node without losing digits. If your own ids can be bigger, test that case separately: it is a well known way for ids to change silently.
+
 Keys appear in the field order of your schema. Do not write tests that depend on key order, since JSON does not promise it.
+
+## Everyday commands
+
+Count the rows of an NDJSON file with `wc -l customers.ndjson`. For a JSON array the count is the line count minus two, one for each bracket line. To turn the array into NDJSON, if you have `jq` installed:
+
+```
+jq -c '.[]' customers.json > customers.ndjson
+```
+
+and the other way round:
+
+```
+jq -s '.' customers.ndjson > customers.json
+```
+
+Both files compress well, since the same key names repeat on every row. If an upload limit is the point of your test, gzip the file and test with the compressed size as well as the raw one.
 
 ## Checking a download
 
