@@ -29,7 +29,7 @@ export function TableConfig({ table, tables, estimatedRows, errors, onChange, on
     </select>
   );
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3" data-testid="table-config">
+    <div className="rounded-panel border border-line bg-surface p-4" data-testid="table-config">
       <div className="grid gap-3 sm:grid-cols-3">
         <div>
           <label className={LABEL} htmlFor="table-name">Table / file name</label>

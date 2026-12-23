@@ -2,7 +2,9 @@
   "name": "test-data-generator-app",
   "private": true,
   "version": "0.5.0",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "type": "module",
   "scripts": {
     "vendor": "node scripts/vendor-runtime.mjs",
@@ -17,13 +19,14 @@
     "typecheck": "astro check",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:py": "python -I tests/py/test_engine.py && python -I tests/py/test_formats.py && python -I tests/py/test_security.py",
+    "test:py": "python -I tests/py/test_engine.py && python -I tests/py/test_formats.py && python -I tests/py/test_security.py && python -I tests/py/test_samples.py",
     "test:e2e": "astro build && node scripts/build-ads.mjs && playwright test --grep-invert @limit",
     "test:e2e:limit": "playwright test --grep @limit",
     "check": "npm run typecheck && npm run lint && npm test && npm run test:py"
   },
   "dependencies": {
     "@astrojs/react": "7.1.10",
+    "@fontsource/dm-sans": "5.3.1",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.5.2",
     "pyodide": "314.0.8",

@@ -1,24 +1,43 @@
 ---
 import Base from '../layouts/Base.astro';
+import DataCube from '../components/site/DataCube.astro';
+import SampleData from '../components/site/SampleData.astro';
 import { GUIDES } from '../lib/guides';
 import { SITE } from '../site.config';
 const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: new URL('/', Astro.site).href }];
 ---
 <Base title="Free Online Test Data Generator | TetraTrack" description="Create repeatable test data with related tables and export CSV, JSON, SQL, Parquet, Excel and more. It is generated on your device and never uploaded." jsonLd={jsonLd}>
-  <section class="max-w-3xl">
-    <h1 class="text-3xl font-bold tracking-tight">Free online test data generator: generate large synthetic datasets locally</h1>
-    <p class="mt-4 text-lg text-slate-700">Describe your tables, pick a format, download the file. A Python engine running in a web worker on your device creates the rows. </p>
-    <p class="mt-2 font-medium text-slate-900">Your test data is generated and processed locally in your browser. It is not uploaded to our servers.</p>
-    <p class="mt-6"><a href="/generator/" class="inline-block rounded-md bg-brand-600 px-5 py-2.5 font-semibold text-white no-underline hover:bg-brand-700 hover:text-white">Open the generator</a></p>
+  <section class="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-6">
+    <div>
+      <h1 class="text-[2.25rem] leading-[1.08] font-bold tracking-[-0.035em] min-[390px]:text-[2.5rem] sm:text-5xl xl:text-[3.5rem]">Generate test data<br />in your browser<span class="text-brand-600">.</span></h1>
+      <p class="mt-5 max-w-md text-base leading-relaxed text-body sm:text-lg">Build related tables with up to 1 million rows each. Export to CSV, JSON, SQL and more.</p>
+      <div class="mt-6 flex flex-wrap gap-2 sm:gap-3">
+        <a href="/generator/" class="btn btn-primary max-sm:px-4 max-sm:text-sm">Open generator <span aria-hidden="true">→</span></a>
+        <a href="/guides/getting-started/" class="btn max-sm:px-3 max-sm:text-sm">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6Zm0 0v14" /></svg>
+          Quick start guide
+        </a>
+      </div>
+      <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-body" aria-label="Good to know">
+        {['Free to use', 'No sign-up', 'No uploads'].map((t) => <li class="inline-flex items-center gap-1.5"><span class="font-bold text-brand-600" aria-hidden="true">✓</span>{t}</li>)}
+      </ul>
+    </div>
+    <DataCube />
   </section>
-  <section class="mt-12 grid gap-6 md:grid-cols-3" aria-label="What you get">
-    <div><h2 class="font-semibold">Related tables</h2><p class="mt-1 text-sm text-slate-700">Foreign keys always point at rows that exist, and child rows can copy values from their parent. <a href="/guides/relational-test-data/">How relations work</a></p></div>
-    <div><h2 class="font-semibold">Repeatable</h2><p class="mt-1 text-sm text-slate-700">The same seed and settings give the same data, so a bug found with a file can be reproduced. <a href="/guides/reproducible-data-with-seeds/">About seeds</a></p></div>
-    <div><h2 class="font-semibold">Clear limits</h2><p class="mt-1 text-sm text-slate-700">Up to 1,000,000 rows per table and 3,000,000 per export. Each format says <a href="/formats/">how far it has been verified</a>.</p></div>
+
+  <div class="mt-10"><SampleData /></div>
+
+  <p class="mt-6 text-center text-sm font-medium text-body">Your test data is generated and processed locally in your browser. It is not uploaded to our servers.</p>
+
+  <section class="mt-12 grid gap-4 md:grid-cols-3" aria-label="What you get">
+    <div class="panel p-5"><h2 class="font-bold">Related tables</h2><p class="mt-2 text-sm leading-relaxed text-body">Foreign keys always point at rows that exist, and child rows can copy values from their parent. <a href="/guides/relational-test-data/">How relations work</a></p></div>
+    <div class="panel p-5"><h2 class="font-bold">Repeatable</h2><p class="mt-2 text-sm leading-relaxed text-body">The same seed and settings give the same data, so a bug found with a file can be reproduced. <a href="/guides/reproducible-data-with-seeds/">About seeds</a></p></div>
+    <div class="panel p-5"><h2 class="font-bold">Clear limits</h2><p class="mt-2 text-sm leading-relaxed text-body">Up to 1,000,000 rows per table and 3,000,000 per export. Each format says <a href="/formats/">how far it has been verified</a>.</p></div>
   </section>
+
   <section class="mt-12" aria-labelledby="start">
-    <h2 id="start" class="text-lg font-semibold">Guides</h2>
-    <ul class="mt-2 grid gap-2 text-sm md:grid-cols-2">{GUIDES.slice(0, 8).map((g) => <li><a href={g.url}>{g.title}</a></li>)}</ul>
-    <p class="mt-3 text-sm"><a href="/guides/">All {GUIDES.length} guides</a></p>
+    <h2 id="start" class="text-xl font-bold">Guides</h2>
+    <ul class="mt-3 grid gap-x-8 text-sm md:grid-cols-2">{GUIDES.slice(0, 8).map((g) => <li class="border-b border-line"><a class="flex min-h-12 items-center font-medium no-underline hover:underline" href={g.url}>{g.title}</a></li>)}</ul>
+    <p class="mt-4 text-sm"><a href="/guides/">All {GUIDES.length} guides</a></p>
   </section>
 </Base>

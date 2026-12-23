@@ -55,11 +55,11 @@ export function FieldCard({ field, index, count, errors, table, tables, kindOf, 
   return (
     <li className={CARD} data-testid={`field-${field.name}`}>
       <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-[10rem] flex-1">
+        <div className="min-w-[8rem] flex-1">
           <label className={LABEL} htmlFor={`${p}-name`}>Field name</label>
           <input id={`${p}-name`} className={INPUT} value={field.name} maxLength={80} spellCheck={false} onChange={(e) => set({ name: e.target.value })} />
         </div>
-        <div className="min-w-[10rem]">
+        <div className="w-44 max-sm:flex-1">
           <label className={LABEL} htmlFor={`${p}-type`}>Type</label>
           <select id={`${p}-type`} className={INPUT} value={field.type} onChange={(e) => onRetype(e.target.value as TFieldType)}>
             {FIELD_GROUPS.map((g) => (
@@ -126,7 +126,7 @@ export function FieldCard({ field, index, count, errors, table, tables, kindOf, 
           <div><label className={LABEL} htmlFor={`${p}-tmax`}>Latest</label><input id={`${p}-tmax`} className={INPUT} type="datetime-local" step={1} value={field.max} onChange={(e) => set({ max: e.target.value })} /></div>
         </>)}
         {field.type === 'phone' && (
-          <div>
+          <div className="col-span-2">
             <label className={LABEL} htmlFor={`${p}-pf`}>Format</label>
             <select id={`${p}-pf`} className={INPUT} value={field.phoneFormat} onChange={(e) => set({ phoneFormat: e.target.value })}>
               <option value="national">(212) 555-0142</option>
@@ -208,7 +208,7 @@ export function FieldCard({ field, index, count, errors, table, tables, kindOf, 
             set({ nameFrom: kind === 'full' ? { full: Number(a) } : { first: Number(a), last: Number(b) } });
           };
           return (
-            <div>
+            <div className="col-span-2">
               <label className={LABEL} htmlFor={`${p}-nf`}>Take the name from</label>
               <select id={`${p}-nf`} className={INPUT} value={current} onChange={(e) => pick(e.target.value)}>
                 <option value="none">A random name (not linked)</option>
@@ -238,18 +238,18 @@ export function FieldCard({ field, index, count, errors, table, tables, kindOf, 
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-        <label className="inline-flex items-center gap-2">
+        <label className="inline-flex min-h-11 items-center gap-2">
           <input type="checkbox" checked={field.nullable} onChange={(e) => set({ nullable: e.target.checked, nullProbability: e.target.checked ? (field.nullProbability || 0.1) : 0 })} />
           Allow empty values
         </label>
         {field.nullable && (
-          <span className="inline-flex items-center gap-2">
+          <span className="inline-flex min-h-11 items-center gap-2">
             <label htmlFor={`${p}-np`} className="text-xs text-slate-600">Chance (0 to 1)</label>
             <span className="w-24"><NumInput id={`${p}-np`} value={field.nullProbability} min={0} max={1} step={0.05} onCommit={(n) => set({ nullProbability: n })} /></span>
           </span>
         )}
         {UNIQUE_CAPABLE.has(field.type) && 'unique' in field && (
-          <label className="inline-flex items-center gap-2">
+          <label className="inline-flex min-h-11 items-center gap-2">
             <input type="checkbox" checked={field.unique} onChange={(e) => set(field.type === 'integer' && e.target.checked ? { unique: true, distribution: 'uniform' } : { unique: e.target.checked })} />
             Unique values
           </label>

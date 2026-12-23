@@ -1,0 +1,66 @@
+---
+import samples from '../../data/samples.json';
+import { pageOf, statusTone, type TRow } from '../../lib/sample-view';
+
+const first = samples.seeds[0]!;
+const rows = JSON.parse(first.tables.customers.json) as TRow[];
+const view = pageOf(rows, 0);
+const columns = Object.keys(rows[0]!);
+const toneClass = { ok: 'bg-success', off: 'bg-slate-400', warn: 'bg-warning' };
+const icon = {
+  refresh: 'M20 11a8 8 0 0 0-14.9-3M4 4v5h5M4 13a8 8 0 0 0 14.9 3M20 20v-5h-5',
+  download: 'M12 4v11m0 0 4-4m-4 4-4-4M5 20h14',
+};
+---
+<section class="panel overflow-hidden" aria-labelledby="sample-h" data-sample>
+  <div class="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3">
+    <h2 id="sample-h" class="text-base font-bold">Sample data</h2>
+    <label class="sr-only" for="sample-table">Sample table</label>
+    <select id="sample-table" class="min-h-11 rounded-control border-0 bg-brand-50 pr-8 pl-3 text-sm font-semibold text-brand-700" disabled data-enable>
+      <option value="customers">Customers</option>
+      <option value="orders">Orders</option>
+    </select>
+    <div class="ml-auto flex flex-wrap items-center gap-2 max-sm:ml-0 max-sm:w-full max-sm:justify-between">
+      <div class="seg" role="group" aria-label="Sample format">
+        {['table', 'json', 'sql', 'csv'].map((f) => <button type="button" data-format={f} aria-pressed={f === 'table' ? 'true' : 'false'} disabled data-enable>{f === 'table' ? 'Table' : f.toUpperCase()}</button>)}
+      </div>
+      <div class="flex gap-1.5">
+        <button type="button" class="icon-btn" data-refresh aria-label="Show another sample seed" title="Another seed" disabled data-enable>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icon.refresh} /></svg>
+        </button>
+        <button type="button" class="icon-btn" data-download aria-label="Download these sample rows" title="Download sample" disabled data-enable>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icon.download} /></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto" data-view-table tabindex="0" aria-label="Sample rows, scrolls sideways on small screens" role="region">
+    <table class="data-table">
+      <thead><tr>{columns.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+      <tbody>
+        {view.items.map((r) => (
+          <tr>{columns.map((c) => {
+            const tone = statusTone(r[c]);
+            return <td>{tone ? <span class="inline-flex items-center gap-2 font-semibold"><span class={`h-1.5 w-1.5 rounded-full ${toneClass[tone]}`}></span>{r[c]}</span> : r[c]}</td>;
+          })}</tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <pre class="max-h-80 overflow-auto bg-surface p-4 font-mono text-xs leading-relaxed text-body" data-view-text tabindex="0" hidden></pre>
+
+  <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2 text-xs text-muted">
+    <span>Seed <strong class="text-ink" data-seed>{first.seed}</strong> · fictional data</span>
+    <div class="flex items-center gap-1.5">
+      <span class="mr-2" data-range aria-live="polite">{view.label}</span>
+      {[['first', 'First page', '«'], ['prev', 'Previous page', '‹'], ['next', 'Next page', '›'], ['last', 'Last page', '»']].map(([id, label, glyph]) => (
+        <button type="button" class:list={['icon-btn text-lg', (id === 'first' || id === 'last') && 'max-sm:hidden']} data-page={id} aria-label={label} disabled>{glyph}</button>
+      ))}
+    </div>
+  </div>
+  <p class="sr-only" role="status" data-sample-status></p>
+</section>
+<script>
+  import '../../lib/sample-panel';
+</script>

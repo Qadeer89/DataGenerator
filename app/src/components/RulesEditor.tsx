@@ -49,7 +49,7 @@ export function RulesEditor({ field, earlier, kindOf, onChange }: IRulesEditorPr
         const noValue = r.when.op === 'is_null' || r.when.op === 'not_null';
         const p = `f${field.id}-r${i}`;
         return (
-          <div key={i} className="mt-2 grid grid-cols-2 items-end gap-2 rounded-md bg-slate-50 p-2 sm:grid-cols-6" data-testid="rule">
+          <div key={i} className="mt-2 grid grid-cols-2 items-end gap-2 rounded-control bg-surface p-3 sm:grid-cols-6" data-testid="rule">
             <div>
               <label className={LABEL} htmlFor={`${p}-f`}>When field</label>
               <select id={`${p}-f`} className={INPUT} value={r.when.field} onChange={(e) => upd(i, { ...r, when: { ...r.when, field: Number(e.target.value), value: undefined } })}>

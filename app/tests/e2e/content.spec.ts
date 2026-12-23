@@ -51,7 +51,7 @@ test('every page has unique metadata, its own canonical URL, valid structured da
 });
 
 for (const [name, viewport] of [['desktop', { width: 1366, height: 768 }], ['mobile', { width: 375, height: 812 }]] as const) {
-  test(`${name}: every page fits the screen, is readable and content pages load no scripts or runtime`, async ({ page, request }) => {
+  test(`${name}: every page fits the screen, is readable and content pages load no runtime and only the home page has a first party script`, async ({ page, request }) => {
     test.setTimeout(240_000);
     await page.setViewportSize(viewport);
     const loaded: string[] = [];
@@ -65,7 +65,11 @@ for (const [name, viewport] of [['desktop', { width: 1366, height: 768 }], ['mob
       await page.goto(path);
       await expect(page.locator('h1')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${path} overflows`).toBeLessThanOrEqual(0);
-      expect(loaded.filter((u) => /\.(m?js|wasm|whl|py)$/.test(u)), path).toEqual([]);
+      // The home page has one first party script (the static sample panel). No page may load the engine.
+      expect(loaded.filter((u) => /\.(wasm|whl|py)$/.test(u) || u.startsWith('/runtime/')), path).toEqual([]);
+      const scripts = loaded.filter((u) => /\.m?js$/.test(u));
+      if (path === '/') expect(scripts.filter((u) => !u.startsWith('/_astro/')), path).toEqual([]);
+      else expect(scripts, path).toEqual([]);
     }
     await page.goto('/generator/');
     await expect(page.getByTestId('engine-status')).toContainText('Engine ready', { timeout: 150_000 });

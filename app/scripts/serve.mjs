@@ -7,7 +7,7 @@ import { headersFor, SECURITY_HEADERS } from './security-headers.mjs';
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.wasm': 'application/wasm', '.py': 'text/plain; charset=utf-8', '.whl': 'application/zip', '.zip': 'application/zip',
-  '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.svg': 'image/svg+xml',
+  '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
 
 export function startServer({ root = path.resolve(import.meta.dirname, '..', 'dist'), port = 0, extraHeaders = {}, ads = !!process.env.ADSENSE_CLIENT } = {}) {

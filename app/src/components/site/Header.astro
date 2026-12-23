@@ -1,0 +1,24 @@
+---
+import Logo from './Logo.astro';
+const links = [['/formats/', 'Formats'], ['/guides/', 'Guides'], ['/privacy/', 'Privacy']];
+const here = Astro.url.pathname;
+---
+<header class="gutter relative flex min-h-[4.75rem] items-center justify-between gap-3 border-b border-slate-100">
+  <a href="/" class="inline-flex min-h-12 items-center gap-2.5 text-lg font-bold tracking-tight text-ink no-underline hover:text-ink" aria-label="TetraTrack home">
+    <Logo /> <span>TetraTrack</span>
+  </a>
+  <div class="flex items-center gap-2 md:gap-4">
+    <nav aria-label="Main" class="hidden md:block">
+      <ul class="flex gap-2">{links.map(([href, label]) => <li><a class="nav-link" href={href} aria-current={here.startsWith(href as string) ? 'page' : undefined}>{label}</a></li>)}</ul>
+    </nav>
+    <a href="/generator/" class="btn btn-sm max-sm:px-3 max-sm:text-[0.8125rem]">Open generator <span aria-hidden="true">↗</span></a>
+    <details class="md:hidden">
+      <summary class="icon-btn cursor-pointer list-none [&::-webkit-details-marker]:hidden" aria-label="Menu">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </summary>
+      <nav aria-label="Mobile" class="panel absolute inset-x-4 top-full z-20 mt-1 p-2 shadow-shell">
+        <ul>{links.map(([href, label]) => <li><a class="nav-link min-h-12 w-full" href={href}>{label}</a></li>)}</ul>
+      </nav>
+    </details>
+  </div>
+</header>

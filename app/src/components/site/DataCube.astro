@@ -1,0 +1,55 @@
+---
+// Isometric data cube, drawn at build time. Presentation attributes only: the CSP forbids style attributes.
+const C = 0.866;
+const pt = (x: number, y: number, z: number, s: number, ox: number, oy: number) => `${(ox + (x - y) * C * s).toFixed(1)},${(oy + ((x + y) / 2 - z) * s).toFixed(1)}`;
+const quad = (p: [number, number, number][], s: number, ox: number, oy: number) => p.map(([x, y, z]) => pt(x, y, z, s, ox, oy)).join(' ');
+
+const N = 5;
+const S = 34;
+const O = [285, 205] as const;
+const TOP = ['#e3efff', '#bcd8ff', '#8cbcff', '#5a9bff', '#2f7bf6'];
+const LEFT = ['#6aa8ff', '#3d85fb', '#1f67f0', '#1254da', '#0c43bb'];
+const RIGHT = ['#3b80f5', '#1c60e6', '#0e4bcb', '#093da9', '#07318c'];
+const tiles: { points: string; fill: string }[] = [];
+for (let i = 0; i < N; i++) {
+  for (let j = 0; j < N; j++) {
+    tiles.push({ fill: TOP[(i * 3 + j * 2 + (i * j) % 3) % 4 + (i > 2 && j > 2 ? 1 : 0)] as string, points: quad([[i, j, N], [i + 1, j, N], [i + 1, j + 1, N], [i, j + 1, N]], S, ...O) });
+    tiles.push({ fill: LEFT[Math.min(4, Math.floor((j + (N - 1 - i)) / 2.2) + ((i + j * 2) % 3 === 0 ? 1 : 0))] as string, points: quad([[i, N, j], [i + 1, N, j], [i + 1, N, j + 1], [i, N, j + 1]], S, ...O).replace(/^/, '') });
+    tiles.push({ fill: RIGHT[Math.min(4, Math.floor((i + (N - 1 - j)) / 2.2) + ((i * 2 + j) % 3 === 0 ? 1 : 0))] as string, points: quad([[N, i, j], [N, i + 1, j], [N, i + 1, j + 1], [N, i, j + 1]], S, ...O) });
+  }
+}
+
+const cube = (ox: number, oy: number, s: number) => [
+  { fill: '#8cbcff', points: quad([[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]], s, ox, oy) },
+  { fill: '#2f7bf6', points: quad([[0, 1, 0], [1, 1, 0], [1, 1, 1], [0, 1, 1]], s, ox, oy) },
+  { fill: '#0e4bcb', points: quad([[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]], s, ox, oy) },
+];
+const solid = [[392, 112, 22], [420, 150, 27], [356, 86, 17], [438, 84, 15], [478, 122, 11], [404, 62, 9], [96, 232, 13], [500, 228, 8], [130, 196, 6], [262, 46, 8], [352, 42, 6], [378, 118, 8], [330, 54, 6], [470, 70, 5]].flatMap(([x, y, s]) => cube(x as number, y as number, s as number));
+const wire = ([[130, 135, 17], [455, 232, 20], [370, 70, 22]] as const).map(([x, y, s]) => ({
+  points: [quad([[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]], s, x, y), quad([[0, 1, 0], [1, 1, 0], [1, 1, 1], [0, 1, 1]], s, x, y), quad([[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]], s, x, y)],
+}));
+const dots = [[36, 262], [176, 318], [242, 332], [470, 300], [512, 196], [330, 30], [118, 90], [62, 140], [506, 90], [214, 66]];
+const plus = [[60, 190], [150, 60], [88, 300], [222, 350], [488, 160], [430, 42], [516, 268]];
+const grid = Array.from({ length: 15 }, (_, i) => i - 7).flatMap((k) => [
+  `M${pt(k, -7, 0, 38, 285, 260)} L${pt(k, 7, 0, 38, 285, 260)}`,
+  `M${pt(-7, k, 0, 38, 285, 260)} L${pt(7, k, 0, 38, 285, 260)}`,
+]).join(' ');
+---
+<svg class="mx-auto block h-auto w-full max-w-[34rem]" viewBox="0 0 560 400" role="img" aria-label="Illustration of a blue cube made of data blocks">
+  <defs>
+    <radialGradient id="dc-glow"><stop offset="0" stop-color="#cfe0ff" stop-opacity="0.9" /><stop offset="0.6" stop-color="#e8f0ff" stop-opacity="0.55" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></radialGradient>
+    <radialGradient id="dc-fade"><stop offset="0.2" stop-color="#fff" /><stop offset="1" stop-color="#000" /></radialGradient>
+    <mask id="dc-mask"><ellipse cx="285" cy="230" rx="270" ry="170" fill="url(#dc-fade)" /></mask>
+  </defs>
+  <ellipse cx="285" cy="220" rx="270" ry="175" fill="url(#dc-glow)" />
+  <path d={grid} fill="none" stroke="#84a9ff" stroke-width="0.7" stroke-opacity="0.5" mask="url(#dc-mask)" />
+  <g fill="none" stroke="#6b9cf8" stroke-width="1" stroke-opacity="0.8">
+    <path d="M36 262 122 212H165 M470 300V268L428 244" />
+    <path stroke-dasharray="4 4" d="M62 140 150 188 M506 90 446 124 M176 318 236 284 M512 196 440 196 M118 90 190 130" />
+  </g>
+  {wire.map((w) => <g fill="#fff" fill-opacity="0.5" stroke="#8fb3f5" stroke-width="1">{w.points.map((p) => <polygon points={p} />)}</g>)}
+  <g stroke="#e8f1ff" stroke-width="1.6" stroke-linejoin="round">{tiles.map((t) => <polygon points={t.points} fill={t.fill} />)}</g>
+  <g stroke="#fff" stroke-width="0.8" stroke-linejoin="round">{solid.map((t) => <polygon points={t.points} fill={t.fill} />)}</g>
+  <g fill="#2e6ff2">{dots.map(([x, y], i) => i % 3 === 0 ? <circle cx={x} cy={y} r="3.5" fill="#fff" stroke="#2e6ff2" stroke-width="1.4" /> : <circle cx={x} cy={y} r="3" />)}</g>
+  <path d={plus.map(([x, y]) => `M${(x as number) - 4} ${y}h8M${x} ${(y as number) - 4}v8`).join(' ')} stroke="#5a8ff5" stroke-width="1.2" />
+</svg>

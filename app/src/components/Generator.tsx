@@ -12,6 +12,7 @@ import { chooseSink } from '../lib/sink-choice';
 import { cleanupOrphans, downloadBlob, downloadFromOpfs, holdRunLock, newRunId, removeStaging } from '../lib/storage';
 import { prune } from '../lib/table-ops';
 import { BTN, BTN_PRIMARY, CARD, ERR, INPUT, LABEL } from '../lib/ui';
+import { DataPreview } from './DataPreview';
 import { FieldCard } from './FieldCard';
 import { NumInput } from './NumInput';
 import { TableConfig } from './TableConfig';
@@ -55,6 +56,7 @@ export default function Generator() {
   const clientRef = useRef<EngineClient | null>(null);
   const previewSeq = useRef(0);
   const fileInput = useRef<HTMLInputElement | null>(null);
+  const [sampling, setSampling] = useState(false); // a format preview run is using the worker
 
   const active = tables.find((t) => t.id === activeId) ?? (tables[0] as TTable);
   const draft = useMemo(
@@ -216,7 +218,7 @@ export default function Generator() {
   };
 
   const estimate = validation.ok ? validation.estimatedBytes : null;
-  const canRun = engine.state === 'ready' && validation.ok && run.state !== 'running';
+  const canRun = engine.state === 'ready' && validation.ok && run.state !== 'running' && !sampling;
 
   async function generate() {
     const client = clientRef.current;
@@ -285,7 +287,7 @@ export default function Generator() {
       <section aria-labelledby="schema-h">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 id="schema-h" className="text-lg font-semibold">1. Describe your tables</h2>
+            <h2 id="schema-h" className="text-lg font-bold">1. Describe your tables</h2>
             <p className="text-sm text-slate-600">Each field becomes a column. Add more tables and link them with reference fields.</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -301,7 +303,7 @@ export default function Generator() {
         <div role="tablist" aria-label="Tables" className="mb-3 flex flex-wrap items-center gap-1">
           {tables.map((t) => (
             <button key={t.id} type="button" role="tab" aria-selected={t.id === active.id} data-testid={`tab-${t.name}`}
-              className={`rounded-md border px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-300 ${t.id === active.id ? 'border-brand-600 bg-brand-50 text-brand-900' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}
+              className={`min-h-11 rounded-control border px-4 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-300 ${t.id === active.id ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-300 bg-white text-body hover:bg-surface'}`}
               onClick={() => setActiveId(t.id)}>
               {t.name}{errs.tableMap.has(t.id) || t.fields.some((f) => errs.fieldMap.has(`${t.id}:${f.id}`)) ? ' (!)' : ''}
             </button>
@@ -337,7 +339,7 @@ export default function Generator() {
 
       <div className="space-y-6">
         <section className={CARD} aria-labelledby="out-h">
-          <h2 id="out-h" className="text-lg font-semibold">2. Choose the output</h2>
+          <h2 id="out-h" className="text-lg font-bold">2. Choose the output</h2>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <div>
               <label className={LABEL} htmlFor="format">Format</label>
@@ -345,7 +347,7 @@ export default function Generator() {
                 {FORMAT_IDS.map((f) => <option key={f} value={f}>{FORMATS[f].label}</option>)}
               </select>
             </div>
-            <div>
+            <div className="col-span-2">
               <label className={LABEL} htmlFor="seed">Seed (same seed, same data)</label>
               <div className="flex gap-2">
                 <NumInput id="seed" value={seed} integer min={0} max={LIMITS.maxSeed} onCommit={setSeed} />
@@ -411,7 +413,7 @@ export default function Generator() {
         </section>
 
         <section className={CARD} aria-labelledby="gen-h">
-          <h2 id="gen-h" className="text-lg font-semibold">3. Generate</h2>
+          <h2 id="gen-h" className="text-lg font-bold">3. Generate</h2>
           {engine.state === 'loading' && (
             <div className="mt-2" role="status" aria-live="polite">
               <p className="text-sm text-slate-700" data-testid="engine-status">Loading the generator in your browser: {engine.boot.label} ({engine.boot.step + 1} of {engine.boot.total}). First visit downloads about 26 MB, later visits use your browser cache.</p>
@@ -455,25 +457,11 @@ export default function Generator() {
         </section>
       </div>
 
-      <section className={`${CARD} lg:col-span-2`} aria-labelledby="prev-h">
-        <h2 id="prev-h" className="text-lg font-semibold">Preview of {active.name} (first 10 rows)</h2>
-        {!validation.ok && <p className="mt-2 text-sm text-slate-600">Fix the highlighted problems to see a preview.</p>}
-        {previewError && <p className={ERR} role="alert">{previewError}</p>}
-        {validation.ok && !preview && !previewError && <p className="mt-2 text-sm text-slate-600">The preview appears when the generator has loaded.</p>}
-        {validation.ok && preview && (
-          <div className="mt-2 overflow-x-auto" data-testid="preview" data-table-id={preview.tableId}>
-            <table className="min-w-full text-left text-sm">
-              <thead><tr>{preview.columns.map((c) => <th key={c} scope="col" className="whitespace-nowrap border-b border-slate-200 px-2 py-1 font-semibold text-slate-700">{c}</th>)}</tr></thead>
-              <tbody>
-                {preview.rows.map((r, i) => (
-                  <tr key={i} className="odd:bg-slate-50">{r.map((v, j) => <td key={j} className="whitespace-nowrap px-2 py-1 text-slate-800">{v === null ? <span className="text-slate-400">(empty)</span> : String(v)}</td>)}</tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="mt-1 text-xs text-slate-500">This table will have {fmtInt(preview.totalRows)} rows.</p>
-          </div>
-        )}
-      </section>
+      <DataPreview
+        client={clientRef} ready={engine.state === 'ready'} spec={specForPreview} table={active} preview={preview} previewError={previewError}
+        busy={run.state === 'running'} canDownload={canRun} onBusy={setSampling} onStall={restartEngine}
+        onDownload={() => void generate()} onNewSeed={() => setSeed(crypto.getRandomValues(new Uint32Array(1))[0] as number)} seed={seed}
+      />
     </div>
   );
 }
