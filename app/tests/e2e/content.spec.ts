@@ -12,7 +12,7 @@ test('sitemap, robots, ads.txt and 404', async ({ request }) => {
   expect(p.length).toBe(26);
   expect(new Set(p).size).toBe(p.length);
   expect(await (await request.get('/robots.txt')).text()).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
-  expect(await (await request.get('/ads.txt')).text()).toMatch(/^#/);
+  expect(await (await request.get('/ads.txt')).text()).toBe('google.com, pub-8648402701007872, DIRECT, f08c47fec0942fa0\n');
   const missing = await request.get('/nope/');
   expect(missing.status()).toBe(404);
   expect(await missing.text()).toContain('noindex');

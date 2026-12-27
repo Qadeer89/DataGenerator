@@ -10,6 +10,8 @@ export const SITE = {
   operator: env('OPERATOR_NAME') || 'TetraTrack',
   contactEmail: env('CONTACT_EMAIL'),
   logRetention: env('LOG_RETENTION'),
+  /** Public AdSense publisher ID, listed in /ads.txt for site verification. It loads nothing on any page. */
+  adsensePublisher: 'pub-8648402701007872',
   /** Empty = no advertising code is emitted anywhere. */
   adsenseClient: env('ADSENSE_CLIENT'),
   adsenseSlot: env('ADSENSE_SLOT'),
