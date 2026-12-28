@@ -7,6 +7,21 @@ order: 12
 ---
 Parquet stores data by column with types, which is why pipelines prefer it to CSV: no guessing whether 007 is a number.
 
+## Download a sample file
+
+<a href="/samples/customers-sample.parquet" download>customers-sample.parquet</a> (30 KB, 1,000 rows, Snappy, one row group) was made with this generator. Every record is invented, and the email addresses use the reserved example domains. Its schema:
+
+```
+id: int64
+name: string
+email: string
+country: string
+signup_date: date32[day]
+status: string
+```
+
+For your own columns, row count or codec, use the [generator](/generator/).
+
 ## Types written
 
 | Field type | Parquet column |

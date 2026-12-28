@@ -20,5 +20,15 @@ class Samples(unittest.TestCase):
             self.assertTrue(all(o["customer_id"] in ids for o in orders))
 
 
+class ParquetSample(unittest.TestCase):
+    def test_committed_download_matches_engine(self):
+        # values, not bytes: Parquet bytes differ between library versions
+        import pyarrow as pa, pyarrow.parquet as pq
+        ps = importlib.util.spec_from_file_location("gen_parquet_sample", APP / "scripts" / "gen-parquet-sample.py")
+        mod = importlib.util.module_from_spec(ps)
+        ps.loader.exec_module(mod)
+        self.assertTrue(pq.read_table(mod.OUT).equals(pq.read_table(pa.BufferReader(mod.build()))))
+
+
 if __name__ == "__main__":
     unittest.main()
